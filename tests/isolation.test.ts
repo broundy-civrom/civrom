@@ -58,7 +58,7 @@ describe("noms propres à Civilisation romaine", () => {
   });
 
   test("aucune référence à psycho304 dans le code de l'application", () => {
-    const files = [...filesUnder("src"), ...filesUnder("public"), ...filesUnder("scripts")].filter((f) => !/\.png$/.test(f));
+    const files = [...filesUnder("src"), ...filesUnder("public"), ...filesUnder("scripts"), ...filesUnder("contenu-format")].filter((f) => !/\.png$/.test(f));
     const hits = files.filter((f) => /psycho ?304/i.test(read(f)));
     expect(hits).toEqual([]);
   });

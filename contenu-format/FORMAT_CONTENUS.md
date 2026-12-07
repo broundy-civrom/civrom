@@ -49,7 +49,7 @@ Fichiers fournis avec ce document :
 }
 ```
 
-Aucun champ non prévu par le schéma n'est accepté (`additionalProperties: false`) : une faute de frappe dans un nom de champ provoque un refus. Le champ `format` doit valoir exactement `civrom-content` (un fichier `psycho304-content` est refusé).
+Aucun champ non prévu par le schéma n'est accepté (`additionalProperties: false`) : une faute de frappe dans un nom de champ provoque un refus. Le champ `format` doit valoir exactement `civrom-content` (un fichier destiné à une autre application est refusé).
 
 ## 4. Architecture du cours et identifiants
 
