@@ -1,0 +1,135 @@
+# Tests complets puis publication sur GitHub Pages.
+# Rien n'est publié si une seule vérification échoue.
+# Psycho 304 n'est que LUE (dépôt public broundy-sources/psycho304, à des versions figées) :
+# aucune écriture, aucun jeton, aucune modification.
+name: Tests et publication
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Version publiée de Psycho 304 servant de référence (branche gh-pages, commit du 26/11/2026)
+  PSYCHO_SITE_REF: c5a71a5908837dead71cee605c531c7913227653
+  # Code source correspondant (branche main, « Lot 1 bis : authentification et synchronisation Supabase »)
+  PSYCHO_SOURCE_REF: ca9a995b5ff85e9c068ca45f880ac2d1ad566c77
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Vérifier la présence du verrou des dépendances
+        run: |
+          if [ ! -f bun.lock ]; then
+            echo "::error::bun.lock absent. Lancer d'abord le workflow « Générer le verrou des dépendances », puis intégrer la branche verrou-dependances."
+            exit 1
+          fi
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Installer les dépendances (strictement celles de bun.lock)
+        run: bun install --frozen-lockfile
+
+      - name: Vérification TypeScript
+        run: bun run typecheck
+
+      - name: Tests automatiques (noyau, synchronisations, séparation)
+        run: bun test tests/
+
+      - name: Compilation
+        run: bun run build
+
+      - name: Aucun nom de Psycho 304 dans l'application compilée
+        run: |
+          if grep -rl "psycho304" dist; then echo "::error::nom psycho304 trouvé dans dist/"; exit 1; fi
+
+      - name: Récupérer le site publié de Psycho 304 (lecture seule)
+        uses: actions/checkout@v4
+        with:
+          repository: broundy-sources/psycho304
+          ref: ${{ env.PSYCHO_SITE_REF }}
+          path: .psycho/site
+          persist-credentials: false
+
+      - name: Récupérer le code source de Psycho 304 (lecture seule)
+        uses: actions/checkout@v4
+        with:
+          repository: broundy-sources/psycho304
+          ref: ${{ env.PSYCHO_SOURCE_REF }}
+          path: .psycho/source
+          persist-credentials: false
+
+      - name: Outils identiques à Psycho 304 (recompilation à l'octet près)
+        run: |
+          ln -s "$GITHUB_WORKSPACE/node_modules" .psycho/source/node_modules
+          (cd .psycho/source && bun scripts/build.ts)
+          a=$(sha256sum .psycho/source/dist/app.js | cut -d' ' -f1)
+          b=$(sha256sum .psycho/site/app.js | cut -d' ' -f1)
+          echo "recompilé : $a"; echo "publié     : $b"
+          if [ "$a" != "$b" ]; then echo "::error::les versions verrouillées ne reproduisent pas Psycho 304 à l'identique"; exit 1; fi
+          echo "- ✓ Bun 1.4.4 + bun.lock recompilent Psycho 304 à l'octet près" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fidélité à Psycho 304 (même programme, seuls les noms et textes prévus diffèrent)
+        run: node tests/fidelite/comparer-bundles.mjs .psycho/site/app.js dist/app.js
+
+      - name: Navigateur pour les tests d'interface
+        run: node_modules/.bin/playwright install --with-deps chromium
+
+      - name: Tests d'interface
+        run: |
+          bun scripts/serve.ts > serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:5173/ > /dev/null && break; sleep 1; done
+          node tests/ui/ui-check.mjs
+          node tests/ui/supabase-check.mjs
+          node tests/ui/sync-check.mjs
+          PSYCHO_DIST="$GITHUB_WORKSPACE/.psycho/site" node tests/ui/isolation-check.mjs
+          TEST_UPDATE=1 node tests/ui/offline-check.mjs
+
+      - name: Captures d'écran des tests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: captures-ecran
+          path: tests/ui/screens/
+          if-no-files-found: ignore
+
+      - name: Compilation finale pour la publication
+        run: bun run build
+
+      - name: Préparer la publication
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  publication:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: tests
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    steps:
+      - name: Publier sur GitHub Pages
+        id: deploiement
+        uses: actions/deploy-pages@v4
