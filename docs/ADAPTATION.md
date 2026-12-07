@@ -80,6 +80,12 @@ Le champ `vignette` sert au texte du document à étudier.
 6. Fidélité (`tests/fidelite/comparer-bundles.mjs`) : même programme que Psycho 304 ; les seules différences autorisées sont les 28 textes et noms listés dans `tests/fidelite/differences-attendues.json`.
 7. Tests d'interface dans Chromium : parcours complet (17), Supabase (24), synchronisation GitHub (18), hors ligne et mise à jour (15), et séparation sur un même site avec Psycho 304 (15) : données, caches, thème et fonctionnement hors ligne de Psycho 304 inchangés après installation, import, refus de fichiers et effacement complet de Civilisation romaine.
 
+En parallèle, le travail `schema-sql` exécute le script Supabase deux fois de suite sur PostgreSQL 16 (il doit être ré-exécutable), puis les 14 tests du schéma : doublons ignorés, version la plus récente gagnante, modifications et suppressions interdites, isolation entre comptes, accès sans connexion refusé. La publication attend la réussite des deux travaux.
+
+## Supabase
+
+Projet distinct de celui de Psycho 304 : organisation `broundy-civrom`, projet `civrom`. Procédure : `docs/SUPABASE.md`. Le code de synchronisation est inchangé ; l'adresse du projet et la clé publique se saisissent dans l'appli, sur chaque appareil, comme dans Psycho 304.
+
 ## Reste à adapter (lot « format des contenus »)
 
 - `contenu-format/FORMAT_CONTENUS.md` et `exemple-paquet.json` : les noms de format sont adaptés, mais le tableau d'architecture et les exemples citent encore les parties et modules de Psycho 304.

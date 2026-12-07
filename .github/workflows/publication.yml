@@ -119,9 +119,38 @@ jobs:
         with:
           path: dist
 
+  schema-sql:
+    # Les 14 tests du schéma Supabase (droits, isolation entre comptes, accès anonyme refusé),
+    # sur un PostgreSQL 16 avec une reproduction minimale de l'environnement Supabase.
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: essai
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: essai
+      PGDATABASE: postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Schéma exécuté deux fois (ré-exécutable sans erreur), puis tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/supabase-stub.sql
+          psql -v ON_ERROR_STOP=1 -q -f supabase/schema.sql
+          psql -v ON_ERROR_STOP=1 -q -f supabase/schema.sql
+          psql -v ON_ERROR_STOP=1 -q -At -f supabase/tests/schema-test.sql | tee resultats-sql.txt
+          grep -q "TOUS LES TESTS SQL RÉUSSIS (14)" resultats-sql.txt
+          { echo "## Schéma Supabase"; echo; grep -E "^(✓|✗)|TESTS SQL" resultats-sql.txt | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
   publication:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: tests
+    needs: [tests, schema-sql]
     runs-on: ubuntu-24.04
     permissions:
       pages: write
