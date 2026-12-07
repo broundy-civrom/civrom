@@ -68,7 +68,7 @@ export function combineRemote(files: ProgressFile[]): Snapshot {
     }
   }
   return {
-    content: { sources: [], parts: [], modules: [], concepts: [], courses: [], questions: [] },
+    content: { sources: [], parts: [], modules: [], concepts: [], courses: [], questions: [], assets: [] },
     history: [],
     packs: [],
     attempts: [...attempts.values()],

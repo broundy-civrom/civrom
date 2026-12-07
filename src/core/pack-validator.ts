@@ -55,6 +55,7 @@ export function validatePack(data: unknown, existing: ContentState = emptyConten
   idsIn(pack.concepts);
   idsIn(pack.courses);
   idsIn(pack.questions);
+  idsIn(pack.assets);
   const srcSeen = new Set<string>();
   for (const s of pack.sources ?? []) {
     if (srcSeen.has(s.id)) err(s.id, "identifiant de source dupliqué dans le paquet");
@@ -63,6 +64,26 @@ export function validatePack(data: unknown, existing: ContentState = emptyConten
 
   const has = (coll: keyof ContentState, id: string) =>
     existing[coll].has(id) || ((pack as any)[coll] ?? []).some((x: { id: string }) => x.id === id);
+
+  // Illustrations (format 1.1.0)
+  const usedAssets = new Set<string>();
+  for (const q of existing.questions.values()) if (q.figure) usedAssets.add(q.figure.asset_id);
+  for (const c of existing.courses.values()) for (const s of c.sections) for (const b of s.blocks) if (b.type === "figure") usedAssets.add(b.asset_id);
+  const usesFigures =
+    !!pack.assets?.length ||
+    (pack.questions ?? []).some((q) => q.figure) ||
+    (pack.courses ?? []).some((c) => c.sections.some((s) => s.blocks.some((b) => b.type === "figure")));
+  if (usesFigures && pack.format_version === "1.0.0") err("format_version", "les illustrations exigent format_version 1.1.0");
+  const files = new Map<string, string>();
+  for (const a of pack.assets ?? []) {
+    if (modPrefix(a.id) !== a.module_id) err(a.id, `préfixe incohérent avec module_id ${a.module_id}`);
+    if (!has("modules", a.module_id)) err(a.id, `module ${a.module_id} inconnu`);
+    const other = files.get(a.file);
+    if (other && other !== a.sha256) err(a.id, `nom de fichier « ${a.file} » déjà utilisé pour une autre image dans le paquet`);
+    files.set(a.file, a.sha256);
+    for (const r of a.sources) if (!has("sources", r.source_id)) warn(a.id, `source ${r.source_id} inconnue`);
+    if (a.version > 1 && !a.revision_note) warn(a.id, "version > 1 sans revision_note");
+  }
 
   // Sous-parties de cours (paquet + existant)
   const sections = new Set<string>();
@@ -84,6 +105,10 @@ export function validatePack(data: unknown, existing: ContentState = emptyConten
             if (r.length !== b.columns.length) err(s.id, `tableau : la ligne ${i + 1} a ${r.length} cellule(s) au lieu de ${b.columns.length}`);
           });
         if (b.type === "definition" && b.concept_id && !has("concepts", b.concept_id)) warn(s.id, `définition liée à une notion inconnue (${b.concept_id})`);
+        if (b.type === "figure") {
+          usedAssets.add(b.asset_id);
+          if (!has("assets", b.asset_id)) err(s.id, `illustration ${b.asset_id} inconnue`);
+        }
       }
       for (const r of s.sources ?? []) if (!has("sources", r.source_id)) warn(s.id, `source ${r.source_id} inconnue`);
     }
@@ -140,7 +165,12 @@ export function validatePack(data: unknown, existing: ContentState = emptyConten
     for (const r of q.sources) if (!has("sources", r.source_id)) warn(q.id, `source ${r.source_id} inconnue`);
     for (const sid of q.course_section_ids ?? []) if (!sections.has(sid)) warn(q.id, `sous-partie ${sid} inconnue`);
     if (q.version > 1 && !q.revision_note) warn(q.id, "version > 1 sans revision_note");
+    if (q.figure) {
+      usedAssets.add(q.figure.asset_id);
+      if (!has("assets", q.figure.asset_id)) err(q.id, `illustration ${q.figure.asset_id} inconnue`);
+    }
   }
+  for (const a of pack.assets ?? []) if (!usedAssets.has(a.id)) warn(a.id, "illustration utilisée par aucune question ni aucun cours");
 
   for (const c of pack.concepts ?? [])
     if (c.assessment !== "not_evaluated" && !conceptsWithQuestions.has(c.id)) warn(c.id, "aucune question associée");

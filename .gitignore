@@ -1,3 +1,4 @@
 node_modules/
 tests/ui/screens/
 dist/
+__pycache__/

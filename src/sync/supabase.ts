@@ -88,6 +88,84 @@ export class Supabase {
     return res.json();
   }
 
+  // ——— Espace de stockage des fichiers (illustrations, lot 4) ———
+
+  private async storage(path: string, token: string, init: RequestInit = {}): Promise<Response> {
+    const headers: Record<string, string> = { apikey: this.cfg.key, Authorization: `Bearer ${token}`, ...(init.headers as Record<string, string>) };
+    try {
+      return await this.fetchImpl(`${this.cfg.url}/storage/v1${path}`, { ...init, headers, cache: "no-store" });
+    } catch {
+      throw new SbError(0, "pas de connexion au serveur (hors ligne, ou adresse du projet incorrecte)");
+    }
+  }
+
+  private async storageError(res: Response): Promise<{ err: SbError; status: number; message: string }> {
+    let body: any = null;
+    try {
+      body = await res.json();
+    } catch {}
+    const status = Number(body?.statusCode ?? res.status) || res.status;
+    const message = String(body?.message ?? body?.error ?? "");
+    let err: SbError;
+    if (res.status === 401 || status === 401 || /jwt|expired/i.test(message)) err = new SbError(401, "session expirée");
+    else if (/bucket not found/i.test(message)) err = new SbError(404, "espace de stockage des illustrations introuvable : exécuter le script supabase/storage.sql dans le SQL Editor", "bucket");
+    else err = new SbError(res.status, `stockage Supabase ${status}${message ? ` : ${message}` : ""}`, String(status));
+    return { err, status, message };
+  }
+
+  private static objectPath(bucket: string, path: string) {
+    return `${encodeURIComponent(bucket)}/${path.split("/").map(encodeURIComponent).join("/")}`;
+  }
+
+  /** Dépose un fichier ; « exists » si un fichier de même nom (donc de même empreinte) est déjà présent. */
+  async uploadObject(token: string, bucket: string, path: string, data: ArrayBuffer, mime: string): Promise<"created" | "exists"> {
+    const res = await this.storage(`/object/${Supabase.objectPath(bucket, path)}`, token, {
+      method: "POST",
+      headers: { "Content-Type": mime, "x-upsert": "false", "cache-control": "31536000" },
+      body: data,
+    });
+    if (res.ok) return "created";
+    const { err, status, message } = await this.storageError(res);
+    if (status === 409 || /duplicate|already exists/i.test(message)) return "exists";
+    throw err;
+  }
+
+  /** Télécharge un fichier ; null s'il n'existe pas (encore). */
+  async downloadObject(token: string, bucket: string, path: string): Promise<ArrayBuffer | null> {
+    const res = await this.storage(`/object/authenticated/${Supabase.objectPath(bucket, path)}`, token, { method: "GET" });
+    if (res.ok) return res.arrayBuffer();
+    const { err, status, message } = await this.storageError(res);
+    if (err.code !== "bucket" && (status === 404 || res.status === 404 || /not.?found/i.test(message))) return null;
+    throw err;
+  }
+
+  /** Liste les fichiers d'un dossier (noms complets « dossier/fichier »). */
+  async listObjects(token: string, bucket: string, folder: string): Promise<{ name: string; created_at: string | null }[]> {
+    const out: { name: string; created_at: string | null }[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const res = await this.storage(`/object/list/${encodeURIComponent(bucket)}`, token, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prefix: folder, limit: 1000, offset, sortBy: { column: "name", order: "asc" } }),
+      });
+      if (!res.ok) throw (await this.storageError(res)).err;
+      const items: { name: string; id: string | null; created_at: string | null }[] = await res.json();
+      for (const it of items) if (it.id !== null) out.push({ name: `${folder}/${it.name}`, created_at: it.created_at });
+      if (items.length < 1000) break;
+    }
+    return out;
+  }
+
+  async removeObjects(token: string, bucket: string, paths: string[]): Promise<void> {
+    if (!paths.length) return;
+    const res = await this.storage(`/object/${encodeURIComponent(bucket)}`, token, {
+      method: "DELETE",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prefixes: paths }),
+    });
+    if (!res.ok) throw (await this.storageError(res)).err;
+  }
+
   /** Insertion groupée ; ignore = ne jamais écraser une ligne existante, merge = mise à jour (le serveur garde la plus récente). */
   async upsert(token: string, table: string, rows: unknown[], onConflict: string, mode: "ignore" | "merge"): Promise<void> {
     if (!rows.length) return;

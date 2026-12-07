@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { useStore } from "./store";
 import { Bar, Icon, RichText, Seg } from "./components";
+import { Figure } from "./figure";
 import type { Block, ContentState, Course, Question, Section, SourceRef, TreeNode } from "../core/types";
 import { isPlayable } from "../core/qcm";
 import { conceptStats, coverage } from "../core/progress";
@@ -130,6 +131,8 @@ export function BlockView({ b }: { b: Block }) {
           <RichText text={b.text} />
         </div>
       );
+    case "figure":
+      return <Figure figure={{ asset_id: b.asset_id, caption: b.caption }} variant="course" />;
   }
 }
 

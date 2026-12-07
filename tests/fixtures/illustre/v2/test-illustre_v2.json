@@ -1,0 +1,35 @@
+{
+  "format": "civrom-content",
+  "format_version": "1.1.0",
+  "pack": {
+    "id": "test-illustre",
+    "title": "[TEST] Module illustré fictif (carte corrigée)",
+    "version": 2,
+    "kind": "content",
+    "generated_at": "2026-12-07",
+    "generator": "tests"
+  },
+  "assets": [
+    {
+      "id": "P2-M09-F001",
+      "module_id": "P2-M09",
+      "file": "P2-M09-F001_v2.webp",
+      "sha256": "fc40b8dca2f9df077a023def236ec3ee57dbf14089c00a8d5e21b68a9d41a063",
+      "mime": "image/webp",
+      "bytes": 12970,
+      "width": 800,
+      "height": 533,
+      "alt": "[TEST] Carte fictive avec trois lieux A, B, C",
+      "caption": "[TEST] Légende de la carte",
+      "credit": "[TEST] Document fictif",
+      "sources": [
+        {
+          "source_id": "P2-TESTDOC",
+          "location": "p. 1"
+        }
+      ],
+      "version": 2,
+      "revision_note": "[TEST] Carte remplacée par une version corrigée"
+    }
+  ]
+}

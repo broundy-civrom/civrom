@@ -1,4 +1,4 @@
-# Civilisation romaine — Format d'import des contenus pédagogiques (v1.0.0)
+# Civilisation romaine — Format d'import des contenus pédagogiques (v1.1.0)
 
 Ce document est destiné à **ChatGPT**, responsable de la production pédagogique de l'application **Civilisation romaine**. Il décrit le cours concerné, la méthode de travail et le format exact des fichiers JSON que l'application sait importer.
 
@@ -12,7 +12,11 @@ Fichiers fournis avec ce document :
 |---|---|
 | `civrom-content.schema.json` | Schéma JSON (draft 2020-12). Fait foi en cas de doute. |
 | `exemple-paquet.json` | Exemple complet et valide. Tous les textes sont fictifs (`[EXEMPLE]`) et indiquent ce qu'il faut écrire ; ses identifiants de modules ne préjugent pas du découpage réel. |
-| `valider_paquet.py` | Validateur : `python3 valider_paquet.py paquet.json`. À exécuter avant chaque livraison. |
+| `valider_paquet.py` | Validateur : `python3 valider_paquet.py paquet.json`. À exécuter avant chaque livraison. Contrôle aussi les fichiers des illustrations. |
+| `preparer_images.py` | Préparation des illustrations : redimensionne, compresse, nomme les images et complète le paquet (section 11). Nécessite Pillow. |
+| `exemple-illustre/` | Exemple de paquet illustré (`exemple-paquet-illustre.json` et ses deux images, fictives) : image au-dessus d'une question, image dans un cours, illustration corrigée en version 2. |
+
+**Version du format : 1.1.0.** Elle ajoute les illustrations (section 11). Un paquet sans illustration peut rester en `1.0.0` ; un paquet qui contient des illustrations doit indiquer `"format_version": "1.1.0"`.
 
 ---
 
@@ -25,6 +29,7 @@ Fichiers fournis avec ce document :
 5. **Seules les questions `"review_status": "validated"`** apparaissent dans les sessions normales.
 6. **Ne rien inventer** : chaque notion et chaque question cite une localisation précise dans le cours (`source_id` + `location`). Si l'emplacement exact est inconnu, écrire `"location": "non localisé"` et laisser la notion en `"verification_status": "to_verify"`. Aucune date, aucun nom, aucune loi, aucun terme latin qui ne figure pas dans les sources.
 7. Encodage UTF-8, guillemets droits `"` pour le JSON ; les guillemets français « » sont autorisés dans les textes.
+8. **Les illustrations viennent uniquement des documents officiels du cours** (section 11). Leurs identifiants sont permanents, comme ceux des questions.
 
 ## 2. Méthode de travail (dans cet ordre)
 
@@ -45,9 +50,12 @@ Fichiers fournis avec ce document :
   "modules": [ … ],
   "concepts": [ … ],
   "courses": [ … ],
-  "questions": [ … ]
+  "questions": [ … ],
+  "assets": [ … ]
 }
 ```
+
+`assets` (format 1.1.0) déclare les illustrations du paquet. Leurs fichiers image sont livrés **dans le même dossier que le JSON**.
 
 Aucun champ non prévu par le schéma n'est accepté (`additionalProperties: false`) : une faute de frappe dans un nom de champ provoque un refus. Le champ `format` doit valoir exactement `civrom-content` (un fichier destiné à une autre application est refusé).
 
@@ -68,7 +76,7 @@ Aucun champ non prévu par le schéma n'est accepté (`additionalProperties: fal
 ### Modules (à proposer par ChatGPT dans le paquet `structure`)
 
 - Numérotation **globale** sur 2 chiffres, continue d'une partie à l'autre : `P1-M01`, `P1-M02`, `P2-M03`, `P2-M04`, … `P5-M14`, etc.
-- **Un module indépendant consacré aux repères chronologiques**, dans la partie `P1` (en plus de l'introduction). Les dates utiles restent aussi présentes dans les modules des chapitres (voir section 11).
+- **Un module indépendant consacré aux repères chronologiques**, dans la partie `P1` (en plus de l'introduction). Les dates utiles restent aussi présentes dans les modules des chapitres (voir section 12).
 - Un module = un ensemble cohérent qui se révise en une séance (en général une sous-partie du PDF). Taille indicative : 8 à 25 notions.
 - Chaque module indique `source_ids` (au minimum `LC01-COURS`) et `description` (une phrase de périmètre, avec les pages du PDF).
 - `status` : `planned` dans le paquet `structure` ; le paquet du module le passe en `active` (voir section 7).
@@ -85,10 +93,12 @@ Aucun champ non prévu par le schéma n'est accepté (`additionalProperties: fal
 | Cours | `<module>-COURS` | `P2-M03-COURS` |
 | Sous-partie de cours | `<module>-S<nn>` | `P2-M03-S02` |
 | Groupe de reformulations | `<module>-V<nnn>` | `P2-M03-V001` |
+| Illustration | `<module>-F<nnn>` | `P2-M03-F001` |
+| Fichier d'une illustration | `<illustration>_v<version>.webp` (nommé par `preparer_images.py`) | `P2-M03-F001_v1.webp` |
 | Source | majuscules, chiffres, tirets | `LC01-COURS`, `LC01-DOC-01` |
 | Paquet | minuscules, chiffres, tirets | `structure`, `p2-m03`, `p2-m03-questions-lot2` |
 
-Le préfixe d'une notion, d'une question, d'un cours ou d'une sous-partie **doit** correspondre à son `module_id`.
+Le préfixe d'une notion, d'une question, d'une illustration, d'un cours ou d'une sous-partie **doit** correspondre à son `module_id`.
 
 ## 5. `pack` — métadonnées de version (obligatoire)
 
@@ -172,6 +182,7 @@ Sous-partie (`section`) : `id`, `title`, `concept_ids` (notions expliquées — 
 | `diagram` | `kind: "tree"` + `root: {label, detail?, children: [...]}` | Classifications : formes de divination, statuts juridiques, catégories de jeux. |
 | `author` | `name`, `contribution`, `dates`?, `key_works: [{title, year?}]`?, `concept_ids`? | **Fiche personnage** (homme politique, magistrat, réformateur) ou **auteur antique** cité (index des personnages). `dates` en toutes lettres, ex. « v. 234-149 av. J.-C. ». |
 | `example` | `text`, `title`? | Document : extrait de texte ancien, inscription, cas concret, avec sa référence. |
+| `figure` | `asset_id`, `caption`? | **Illustration** (format 1.1.0) : carte, plan, photographie de monument, schéma. `caption` remplace, à cet endroit, la légende de l'illustration. |
 | `pitfall` | `text`, `concept_ids`? | Piège fréquent / confusion à éviter. |
 
 ## 10. `questions`
@@ -183,7 +194,8 @@ Sous-partie (`section`) : `id`, `title`, `concept_ids` (notions expliquées — 
 | `type` | oui | Format de réponse : `single_choice`, `multiple_choice`, `true_false`. |
 | `category` | oui | Nature (voir le tableau ci-dessous). |
 | `difficulty` | oui | `basic`, `intermediate`, `advanced`. |
-| `vignette` | si `clinical_vignette` | Texte du document à étudier (voir ci-dessous). |
+| `vignette` | si `clinical_vignette` sans `figure` | Texte du document à étudier (voir ci-dessous). |
+| `figure` | si `clinical_vignette` sans `vignette` | `{asset_id, caption?}` : illustration affichée **au-dessus de l'énoncé** (format 1.1.0). Possible dans toutes les catégories. |
 | `question` | oui | Énoncé. |
 | `options` | oui | `{id, text, confusion_concept_id?}`. Identifiants `a` à `h` dans l'ordre ; pour `true_false`, exactement `vrai` et `faux`. |
 | `correct_option_ids` | oui | `single_choice` : exactement 1 · `multiple_choice` : 1 ou plus · `true_false` : `["vrai"]` ou `["faux"]`. |
@@ -209,7 +221,7 @@ Les valeurs sont celles du format ; l'application affiche les intitulés de la c
 | `distinction` | Distinction | Notions voisines à ne pas confondre : magistratures, assemblées, lois, statuts, formes de divination, types de spectacles. |
 | `author_date` | Personnages et dates | **Dates, lois datées, personnages**, ordre chronologique, auteur antique d'un texte. |
 | `application` | Application | Appliquer une règle du cours à une situation (conditions d'accès à une charge, compétence d'une assemblée, procédure, statut d'une personne). |
-| `clinical_vignette` | Étude de document | Question à partir d'un **document** : extrait de texte ancien (en traduction), inscription, description d'une image ou d'un objet cité par le cours. Le champ `vignette` contient le document **suivi de sa référence** (auteur, œuvre, livre, paragraphe) ; il est obligatoire pour cette catégorie. N'utiliser que des documents présents dans les sources. |
+| `clinical_vignette` | Étude de document | Question à partir d'un **document** : extrait de texte ancien (en traduction) dans `vignette`, **suivi de sa référence** (auteur, œuvre, livre, paragraphe) ; et/ou **illustration** dans `figure` (carte, plan, monument, schéma). Une étude de document contient un texte, une image, ou les deux. N'utiliser que des documents présents dans les sources. |
 
 Le format ne connaît pas de question « à remettre dans l'ordre » : pour la chronologie, poser une question `single_choice` dont chaque proposition est un ordre complet (« A → B → C »), ou demander quel événement est le plus ancien ou le plus récent.
 
@@ -226,7 +238,59 @@ Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'
 - Éviter « toutes les propositions sont justes » sauf nécessité (et alors `shuffle_options: false`).
 - Les questions dont la notion n'est pas `verified` restent en `to_review`.
 
-## 11. Conventions propres à la civilisation romaine
+## 11. Illustrations (format 1.1.0)
+
+Les illustrations permettent de poser des questions sur une carte, un plan, une photographie de monument, un schéma ou un tableau du cours, et de les montrer dans les cours condensés. L'application les conserve sur chaque appareil (consultables hors ligne), les synchronise par l'espace privé du compte et permet de les agrandir et de zoomer.
+
+### Choisir les illustrations (ChatGPT)
+
+- **Uniquement des images des documents officiels du cours** (PDF, documents annexes), jamais d'images trouvées ailleurs ni générées.
+- Une illustration doit servir une **notion évaluable** : localiser un lieu, reconnaître un monument ou un objet, lire un plan, interpréter un schéma, comparer des éléments.
+- Préférer un bloc `table` ou `diagram` lorsqu'un tableau ou un schéma du cours se retranscrit fidèlement en texte ; garder l'image quand la disposition, le dessin ou la photographie apportent l'information.
+- Recadrer au plus près de ce qui est utile ; l'image doit rester **lisible sur un téléphone** (texte de la carte, légendes).
+- Ne pas faire figurer la réponse dans l'image d'une question (légende qui nomme le lieu demandé, par exemple) : recadrer, ou poser une autre question.
+
+### Extraire et préparer les images
+
+1. Extraire l'image du PDF : image intégrée telle quelle si possible, sinon rendu de la page à 200 ppp au moins, puis recadrage.
+2. Enregistrer chaque image brute dans un dossier `brutes/`, **nommée d'après l'identifiant de l'illustration** : `P2-M03-F001.png` (ou `.jpg`, `.webp`, `.tif`…).
+3. Déclarer l'illustration dans `assets` (champs ci-dessous ; pour `file`, `sha256`, `mime`, `bytes`, `width` et `height`, des valeurs provisoires suffisent).
+4. Lancer : `python3 preparer_images.py paquet.json --brutes brutes/ --sortie livraison/`. Le script redimensionne (1600 px au plus sur le plus grand côté, jamais d'agrandissement), supprime les métadonnées (EXIF, GPS), compresse en WebP (environ 350 Ko au plus), nomme le fichier `<identifiant>_v<version>.webp`, complète ces six champs dans le paquet, passe `format_version` à `1.1.0`, puis lance `valider_paquet.py`.
+5. Livrer **le dossier `livraison/` complet** (le JSON et ses images côte à côte), par exemple en archive ZIP.
+
+### `assets` — déclaration d'une illustration
+
+| Champ | Obligatoire | Description |
+|---|---|---|
+| `id` | oui | `<module>-F<nnn>`, permanent. |
+| `module_id` | oui | Module de l'illustration (même préfixe que `id`). |
+| `file`, `sha256`, `mime`, `bytes`, `width`, `height` | oui | Renseignés par `preparer_images.py` : nom du fichier, empreinte SHA-256, format (`image/webp`, `image/jpeg` ou `image/png`), poids (1,5 Mo au plus), dimensions en pixels (4096 au plus). |
+| `alt` | oui | **Description de l'image** (ce qu'elle montre, en une ou deux phrases), affichée si l'image n'est pas encore disponible et lue par les lecteurs d'écran. Ne donne jamais la réponse d'une question. |
+| `caption` | non | Légende affichée sous l'image. |
+| `credit` | non | Provenance : document et page, auteur, musée, d'après le cours. |
+| `sources` | oui | Au moins une référence `{source_id, location}` : où l'image figure dans les documents. |
+| `version` | oui | Entier ≥ 1, incrémenté à chaque correction de l'image ou de ses textes. |
+| `revision_note` | si `version` > 1 | Ce qui a changé. |
+
+**Déclarer une illustration dans un paquet, c'est fournir son fichier.** Une illustration déjà livrée et inchangée n'a pas à être redéclarée : une question ou un cours d'un paquet ultérieur peut y faire référence par son identifiant.
+
+### Utiliser une illustration
+
+- Au-dessus d'une question : `"figure": { "asset_id": "P2-M03-F001" }` (légende propre facultative : `"caption"`). Avec la catégorie `clinical_vignette` (« Étude de document ») lorsque l'image est le document étudié ; possible aussi dans les autres catégories.
+- Dans un cours : bloc `{ "type": "figure", "asset_id": "P2-M03-F001" }`.
+- Une même illustration peut servir à plusieurs questions et dans le cours.
+
+### Corriger ou remplacer une illustration
+
+1. Garder **le même identifiant**, incrémenter sa `version` et ajouter `revision_note`.
+2. Placer la nouvelle image brute dans `brutes/` (même nom : `P2-M03-F001.png`) et relancer `preparer_images.py` : le nouveau fichier s'appelle `P2-M03-F001_v2.webp`.
+3. Livrer une nouvelle version du paquet (`pack.version` + 1) contenant l'entrée `assets` modifiée **et son seul nouveau fichier**. Les questions et les cours n'ont pas à être modifiés : ils affichent toujours la version en vigueur.
+
+Effets dans l'application : la nouvelle image remplace l'ancienne partout ; les questions qui l'affichent sont signalées « à revérifier » (leur progression est conservée) ; l'ancienne version reste dans l'historique ; son fichier est supprimé des appareils dès l'import et de l'espace de stockage 7 jours plus tard. Rien ne s'accumule. Les anciennes livraisons restent valides et archivées (dépôt privé `civrom-donnees`) ; réimportées, elles sont simplement ignorées, puisque la version installée est plus récente.
+
+Pour retirer une illustration d'une question : nouvelle version de la question sans `figure`.
+
+## 12. Conventions propres à la civilisation romaine
 
 - **Termes latins** en *italique* (`*imperium*`), dans la graphie du cours ; à la première occurrence d'un module, ajouter la traduction : *imperium* (« pouvoir de commandement »). Pas de macrons sauf si le cours en utilise.
 - **Dates** : « 509 av. J.-C. », « IIIe siècle av. J.-C. », « 133-121 av. J.-C. » ; « apr. J.-C. » si nécessaire. Toujours préciser av./apr. J.-C. Respecter strictement les dates du cours, y compris lorsqu'elles sont présentées comme traditionnelles ou approximatives (le dire alors dans le texte : « date traditionnelle », « vers »).
@@ -236,7 +300,7 @@ Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'
 - **Chronologie** : le module « Repères chronologiques » regroupe les dates structurantes (une notion par événement ou par période). Dans les modules des chapitres, une date est traitée dans son contexte (cause, conséquence, institution concernée) ; les questions de pure date ou d'ordre chronologique vont dans le module chronologique, pour éviter les doublons.
 - **Documents antiques** : citer la traduction donnée par le cours, avec la référence telle qu'elle y figure.
 
-## 12. Comportement de l'application à l'import
+## 13. Comportement de l'application à l'import
 
 | Situation | Résultat |
 |---|---|
@@ -248,10 +312,14 @@ Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'
 | Identifiant existant, `version` inférieure | Ignoré (avertissement). |
 | Élément sans `version` (partie, module, source, notion sans version), contenu différent | Remplacé par la nouvelle définition. |
 | Référence vers un élément ni dans le paquet ni dans l'application | Erreur (notion, module, partie) ou avertissement (source, sous-partie). |
+| Illustration dont le fichier manque, est altéré (empreinte), n'est pas une image WebP/JPEG/PNG ou dépasse 1,5 Mo | Paquet **entièrement refusé**. |
+| Illustration dont le fichier est déjà sur l'appareil | Fichier inutile : il peut être omis. |
+| Illustration existante, `version` supérieure, nouveau fichier | Remplacée ; questions qui l'affichent « à revérifier » ; ancien fichier supprimé de l'appareil. |
+| Illustrations avec `"format_version": "1.0.0"` | Refusé. |
 | `format` différent de `civrom-content` | Refusé. |
 | `pack.kind = "example"` | Refusé. |
 
-## 13. Liste de contrôle avant livraison
+## 14. Liste de contrôle avant livraison
 
 1. `python3 valider_paquet.py paquet.json` → **0 erreur** (pour un paquet de module, l'importer avec le paquet `structure` : `python3 valider_paquet.py structure.json p2-m03.json`).
 2. Chaque notion du passage du PDF couvert figure dans `concepts`, avec sa page.
@@ -259,8 +327,9 @@ Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'
 4. Chaque question a une justification pour chaque proposition et au moins une source précise.
 5. Toute question modifiée a une `version` incrémentée et une `revision_note`.
 6. `pack.version` incrémenté si le paquet a déjà été livré.
+7. Illustrations : `preparer_images.py` exécuté sans erreur ; chaque illustration a une description (`alt`) et une source ; chacune est utilisée par au moins une question ou un cours ; le dossier livré contient le JSON et toutes ses images.
 
-## 14. Consignes types à transmettre à ChatGPT
+## 15. Consignes types à transmettre à ChatGPT
 
 ### Étape 1 — Découpage du cours
 
@@ -268,4 +337,4 @@ Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'
 
 ### Étape 2 — Un module (après validation du découpage)
 
-> À partir du PDF officiel et du paquet `structure` validé, produis le paquet `kind: "content"` du module **<identifiant>** (`pack.id` en minuscules, ex. `p2-m03`) contenant : (1) l'entrée `modules` du module recopiée à l'identique avec `status: "active"`, (2) le registre exhaustif des notions avec leur page exacte, (3) le cours condensé découpé en sous-parties reliées aux notions, (4) les questions, difficiles et variées, couvrant toutes les notions évaluables. N'invente aucune information absente du PDF ; signale les incertitudes avec `to_confirm` / `to_verify`. Exécute `python3 valider_paquet.py structure.json <paquet>.json` et corrige toutes les erreurs avant de me le livrer.
+> À partir du PDF officiel et du paquet `structure` validé, produis le paquet `kind: "content"` du module **<identifiant>** (`pack.id` en minuscules, ex. `p2-m03`) contenant : (1) l'entrée `modules` du module recopiée à l'identique avec `status: "active"`, (2) le registre exhaustif des notions avec leur page exacte, (3) le cours condensé découpé en sous-parties reliées aux notions, (4) les questions, difficiles et variées, couvrant toutes les notions évaluables, (5) les illustrations utiles tirées des documents officiels (cartes, plans, monuments, schémas), déclarées dans `assets`, utilisées dans des questions (`figure`, « Étude de document ») et dans le cours (bloc `figure`), préparées avec `preparer_images.py` (section 11). N'invente aucune information absente du PDF ; signale les incertitudes avec `to_confirm` / `to_verify`. Exécute `python3 valider_paquet.py structure.json <paquet>.json` et corrige toutes les erreurs ; livre le JSON et ses images dans un même dossier (archive ZIP).

@@ -1,0 +1,303 @@
+{
+  "$schema": "../civrom-content.schema.json",
+  "format": "civrom-content",
+  "format_version": "1.1.0",
+  "pack": {
+    "id": "exemple-illustre",
+    "title": "[EXEMPLE] Paquet illustré — contenus fictifs",
+    "version": 1,
+    "kind": "example",
+    "generated_at": "2026-12-07",
+    "generator": "Claude (exemple de format)",
+    "description": "Illustration du format 1.1.0 : déclaration des illustrations (assets), image au-dessus d'une question, image dans un cours, illustration corrigée (version 2). Les images et les textes sont fictifs ; les vrais paquets utilisent \"kind\": \"content\"."
+  },
+  "sources": [
+    {
+      "id": "LC01-COURS",
+      "kind": "CM",
+      "title": "[EXEMPLE] Intitulé exact du PDF officiel",
+      "location_unit": "page",
+      "integration_status": "partial"
+    }
+  ],
+  "parts": [
+    {
+      "id": "P2",
+      "title": "Les institutions romaines sous la République",
+      "order": 2
+    }
+  ],
+  "modules": [
+    {
+      "id": "P2-M03",
+      "part_id": "P2",
+      "number": 3,
+      "title": "[EXEMPLE] Titre d'un module du chapitre 1",
+      "source_ids": [
+        "LC01-COURS"
+      ],
+      "status": "active"
+    }
+  ],
+  "concepts": [
+    {
+      "id": "P2-M03-C001",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Lieu A (situé sur la carte)",
+      "summary": "[EXEMPLE] Définition courte.",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 20"
+        }
+      ],
+      "assessment": "evaluated",
+      "verification_status": "verified",
+      "confusable_with": [
+        "P2-M03-C002"
+      ]
+    },
+    {
+      "id": "P2-M03-C002",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Procédure en trois étapes",
+      "summary": "[EXEMPLE] Définition courte.",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 22"
+        }
+      ],
+      "assessment": "evaluated",
+      "verification_status": "verified",
+      "confusable_with": [
+        "P2-M03-C001"
+      ]
+    }
+  ],
+  "assets": [
+    {
+      "id": "P2-M03-F001",
+      "module_id": "P2-M03",
+      "file": "P2-M03-F001_v1.webp",
+      "sha256": "910953ef869fc37f68ea6747c193106233af1a35d9acd008ad65a7d6014d4b2a",
+      "mime": "image/webp",
+      "bytes": 24980,
+      "width": 1600,
+      "height": 1067,
+      "alt": "[EXEMPLE] Carte : une région côtière avec trois lieux marqués d'un point rouge et nommés A, B et C.",
+      "caption": "[EXEMPLE] Légende de la carte, telle qu'elle figure dans le cours.",
+      "credit": "[EXEMPLE] Document du cours, p. 20 (carte reproduite d'après …)",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 20"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "id": "P2-M03-F002",
+      "module_id": "P2-M03",
+      "file": "P2-M03-F002_v2.webp",
+      "sha256": "44ca466bec45f015a3b6ec5b478707124f46d6df84b6acac1bb56dcf58c0d93b",
+      "mime": "image/webp",
+      "bytes": 25650,
+      "width": 1600,
+      "height": 1067,
+      "alt": "[EXEMPLE] Schéma : trois étapes successives reliées par des flèches, de gauche à droite.",
+      "caption": "[EXEMPLE] Schéma récapitulatif de la procédure.",
+      "credit": "[EXEMPLE] Schéma du cours, p. 22",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 22"
+        }
+      ],
+      "version": 2,
+      "revision_note": "[EXEMPLE] Image remplacée : la version 1 était floue et mal recadrée. Les questions qui l'affichent seront signalées « à revérifier »."
+    }
+  ],
+  "courses": [
+    {
+      "id": "P2-M03-COURS",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Cours condensé illustré",
+      "review_status": "validated",
+      "version": 1,
+      "sections": [
+        {
+          "id": "P2-M03-S01",
+          "title": "[EXEMPLE] Sous-partie avec une carte",
+          "concept_ids": [
+            "P2-M03-C001"
+          ],
+          "blocks": [
+            {
+              "type": "text",
+              "text": "[EXEMPLE] Paragraphe introduisant la carte ci-dessous."
+            },
+            {
+              "type": "figure",
+              "asset_id": "P2-M03-F001"
+            }
+          ]
+        },
+        {
+          "id": "P2-M03-S02",
+          "title": "[EXEMPLE] Sous-partie avec un schéma",
+          "concept_ids": [
+            "P2-M03-C002"
+          ],
+          "blocks": [
+            {
+              "type": "figure",
+              "asset_id": "P2-M03-F002",
+              "caption": "[EXEMPLE] Légende propre à cet emplacement (remplace celle de l'illustration)."
+            },
+            {
+              "type": "key_point",
+              "text": "[EXEMPLE] Ce qu'il faut retenir du schéma."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "P2-M03-Q001",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C001"
+      ],
+      "type": "single_choice",
+      "category": "clinical_vignette",
+      "difficulty": "intermediate",
+      "figure": {
+        "asset_id": "P2-M03-F001"
+      },
+      "question": "[EXEMPLE] Étude de document : quel lieu de la carte correspond à … ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Lieu A"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Lieu B"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Lieu C"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "[EXEMPLE] Correction reliant la carte au cours.",
+      "option_explanations": {
+        "a": "[EXEMPLE] Juste : …",
+        "b": "[EXEMPLE] Faux : …",
+        "c": "[EXEMPLE] Faux : …"
+      },
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 20"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    },
+    {
+      "id": "P2-M03-Q002",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C002"
+      ],
+      "type": "single_choice",
+      "category": "knowledge",
+      "difficulty": "basic",
+      "figure": {
+        "asset_id": "P2-M03-F002",
+        "caption": "[EXEMPLE] Légende propre à cette question (facultative)."
+      },
+      "question": "[EXEMPLE] D'après le schéma, quelle étape vient en deuxième ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Étape 1"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Étape 2"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Étape 3",
+          "confusion_concept_id": "P2-M03-C001"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "[EXEMPLE] Correction.",
+      "option_explanations": {
+        "a": "[EXEMPLE] Faux : …",
+        "b": "[EXEMPLE] Juste : …",
+        "c": "[EXEMPLE] Faux : …"
+      },
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 22"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    },
+    {
+      "id": "P2-M03-Q003",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C001"
+      ],
+      "type": "true_false",
+      "category": "clinical_vignette",
+      "difficulty": "advanced",
+      "vignette": "[EXEMPLE] Extrait de texte ancien accompagnant la carte (traduction du cours), suivi de sa référence : auteur, œuvre, livre, paragraphe.",
+      "figure": {
+        "asset_id": "P2-M03-F001"
+      },
+      "question": "[EXEMPLE] Vrai ou faux : le texte et la carte désignent le même lieu.",
+      "options": [
+        {
+          "id": "vrai",
+          "text": "Vrai"
+        },
+        {
+          "id": "faux",
+          "text": "Faux"
+        }
+      ],
+      "correct_option_ids": [
+        "vrai"
+      ],
+      "shuffle_options": false,
+      "explanation": "[EXEMPLE] Correction.",
+      "option_explanations": {
+        "vrai": "[EXEMPLE] Juste : …",
+        "faux": "[EXEMPLE] Faux : …"
+      },
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 20-21"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    }
+  ]
+}

@@ -316,3 +316,19 @@ table.t td:first-child { font-weight: 600; }
 @media (max-width: 1023px) { .layout-course { grid-template-columns: 1fr; } .layout-course aside { display: none; } }
 .src { font-size: 0.8rem; color: var(--text-3); }
 .sec-actions { display: flex; gap: 8px; margin: 12px 0 8px; }
+
+/* ——— Illustrations (lot 4) ——— */
+.figure { margin: 0 0 16px; }
+.figure-zoom { display: block; width: 100%; padding: 0; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--bg-elev-2); cursor: zoom-in; position: relative; overflow: hidden; }
+.figure-zoom img { display: block; width: 100%; height: auto; object-fit: contain; }
+.figure-question .figure-zoom img { max-height: 46vh; }
+.figure-course .figure-zoom img { max-height: 70vh; }
+.figure-hint { position: absolute; right: 8px; bottom: 8px; font-size: 0.75rem; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #fff; }
+.figure figcaption { margin-top: 6px; font-size: 0.85rem; color: var(--text-2); }
+.figure-missing { border: 1.5px dashed var(--line-strong); border-radius: var(--radius-sm); padding: 18px; text-align: center; color: var(--text-2); background: var(--bg-elev-2); }
+.lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(0, 0, 0, 0.92); display: flex; flex-direction: column; color: #fff; }
+.lightbox-bar { display: flex; align-items: center; gap: 8px; padding: max(10px, env(safe-area-inset-top)) 12px 10px; }
+.lightbox-scale { min-width: 56px; text-align: center; }
+.lightbox-stage { flex: 1; overflow: hidden; display: grid; place-items: center; touch-action: none; cursor: grab; user-select: none; }
+.lightbox-stage img { max-width: 100%; max-height: 100%; object-fit: contain; transform-origin: center center; will-change: transform; }
+.lightbox-caption { padding: 10px 16px max(12px, env(safe-area-inset-bottom)); font-size: 0.9rem; text-align: center; color: #ddd; }

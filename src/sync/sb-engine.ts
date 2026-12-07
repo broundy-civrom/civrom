@@ -3,7 +3,8 @@
 // Rien n'est jamais supprimé : réponses et modules en ajout seul, sessions et réglages = le plus récent gagne.
 
 import { get, getAll, put, writeBatch, type StoreName } from "../db/idb";
-import { commitImport, loadAll } from "../db/repo";
+import { blobShas, collectBlobGarbage, commitImport, getBlob, loadAll } from "../db/repo";
+import { BUCKET, assetsToDownload, detectMime, referencedShas, remoteGarbage, remotePath, sha256Hex, shaFromRemoteName, shasToUpload, type BlobRow } from "../core/assets";
 import { parsePackText, validatePack } from "../core/pack-validator";
 import { applyPlan, planImport } from "../core/importer";
 import { packsToUpload } from "../core/sync-logic";
@@ -12,12 +13,18 @@ import type { PackRow, SettingRow } from "../core/backup";
 import { SbError, Supabase, type SbConfig, type SbSession } from "./supabase";
 
 type Cursors = { attempts: number; sessions: number; settings: number; content_packs: number };
-export interface SbState { cursors: Cursors; last_success?: string; last_error?: string; first_sync_at?: string }
+export interface SbState { cursors: Cursors; last_success?: string; last_error?: string; first_sync_at?: string; last_storage_check?: string; images_waiting?: number }
 export interface SbResult {
-  pushed: { attempts: number; sessions: number; packs: number; settings: number };
-  pulled: { attempts: number; sessions: number; packs: string[]; settings: number };
+  pushed: { attempts: number; sessions: number; packs: number; settings: number; images: number };
+  pulled: { attempts: number; sessions: number; packs: string[]; settings: number; images: number };
+  removed: { images: number };
   errors: string[];
 }
+
+/** Empreintes des fichiers présents dans l'espace de stockage du compte (déposés ou reçus par cet appareil). */
+const getRemoteShas = async (uid: string) => new Set((await get<{ key: string; value: string[] }>("meta", `sb_images:${uid}`))?.value ?? []);
+const setRemoteShas = (uid: string, s: Set<string>) => put("meta", { key: `sb_images:${uid}`, value: [...s].sort() });
+const STORAGE_CHECK_EVERY_MS = 24 * 3600 * 1000;
 
 const PAGE = 1000;
 const BATCH = 400;
@@ -98,7 +105,8 @@ async function syncOnce(sb: Supabase, session: SbSession): Promise<SbResult> {
   const token = session.access_token;
   const uid = session.user.id;
   const state = await getSbState(uid);
-  const r: SbResult = { pushed: { attempts: 0, sessions: 0, packs: 0, settings: 0 }, pulled: { attempts: 0, sessions: 0, packs: [], settings: 0 }, errors: [] };
+  const r: SbResult = { pushed: { attempts: 0, sessions: 0, packs: 0, settings: 0, images: 0 }, pulled: { attempts: 0, sessions: 0, packs: [], settings: 0, images: 0 }, removed: { images: 0 }, errors: [] };
+  const remoteShas = await getRemoteShas(uid);
 
   // 1. ENVOI — modules importés (migration comprise)
   let data = await loadAll();
@@ -118,6 +126,23 @@ async function syncOnce(sb: Supabase, session: SbSession): Promise<SbResult> {
     }
     await put("packs", { ...p, _sb: 1 });
   }
+
+  // 1 bis. ENVOI — fichiers des illustrations utilisées (après les paquets qui les déclarent)
+  let storageOk = true;
+  for (const sha of shasToUpload(referencedShas(data.content), await blobShas(), remoteShas)) {
+    const b = await getBlob(sha);
+    if (!b) continue;
+    try {
+      if ((await sb.uploadObject(token, BUCKET, remotePath(uid, sha, b.mime), b.data, b.mime)) === "created") r.pushed.images++;
+      remoteShas.add(sha);
+    } catch (e) {
+      if (e instanceof SbError && e.status === 401) throw e;
+      storageOk = false;
+      r.errors.push(`illustrations : ${(e as Error).message}`);
+      break;
+    }
+  }
+  await setRemoteShas(uid, remoteShas);
 
   // 2. ENVOI — réponses, sessions, réglages non encore envoyés
   const attempts = (await getAll<Attempt & { _sb?: number }>("attempts")).filter((a) => a._sb !== 1);
@@ -162,6 +187,57 @@ async function syncOnce(sb: Supabase, session: SbSession): Promise<SbResult> {
   }
   if (packRows.length && !r.errors.some((e) => e.startsWith("module"))) state.cursors.content_packs = packRows[packRows.length - 1].row_seq;
 
+  // 3 bis. RÉCEPTION — fichiers des illustrations en vigueur absents de l'appareil
+  // (seule la version en vigueur est téléchargée : une image remplacée n'est jamais récupérée)
+  let waiting = 0;
+  if (storageOk) {
+    const have = await blobShas();
+    for (const a of assetsToDownload(content, have)) {
+      try {
+        const buf = await sb.downloadObject(token, BUCKET, remotePath(uid, a.sha256, a.mime));
+        if (!buf) {
+          waiting++; // pas encore déposé par l'appareil qui l'a importé
+          continue;
+        }
+        if ((await sha256Hex(buf)) !== a.sha256 || detectMime(buf) !== a.mime) {
+          r.errors.push(`illustration ${a.id} : fichier reçu altéré, ignoré`);
+          continue;
+        }
+        await put("blobs", { sha256: a.sha256, mime: a.mime, bytes: buf.byteLength, data: buf, added_at: new Date().toISOString() } satisfies BlobRow);
+        remoteShas.add(a.sha256);
+        r.pulled.images++;
+      } catch (e) {
+        if (e instanceof SbError && e.status === 401) throw e;
+        storageOk = false;
+        r.errors.push(`illustrations : ${(e as Error).message}`);
+        break;
+      }
+    }
+    await setRemoteShas(uid, remoteShas);
+  }
+  await collectBlobGarbage(); // fichiers d'images remplacées : supprimés de l'appareil
+
+  // 3 ter. NETTOYAGE — une fois par jour : fichiers remplacés supprimés de Supabase après le délai de grâce,
+  // et liste des fichiers présents remise à jour (les fichiers manquants seront renvoyés).
+  const lastCheck = state.last_storage_check ? new Date(state.last_storage_check).getTime() : 0;
+  // Aucune illustration (ni en vigueur, ni déposée) : l'espace de stockage n'est pas sollicité du tout.
+  const usesStorage = referencedShas(content).size > 0 || remoteShas.size > 0;
+  if (usesStorage && storageOk && !r.errors.length && Date.now() - lastCheck > STORAGE_CHECK_EVERY_MS) {
+    try {
+      const objects = await sb.listObjects(token, BUCKET, uid);
+      const garbage = remoteGarbage(objects, referencedShas(content));
+      await sb.removeObjects(token, BUCKET, garbage);
+      r.removed.images = garbage.length;
+      const present = new Set(objects.map((o) => shaFromRemoteName(o.name)));
+      garbage.forEach((n) => present.delete(shaFromRemoteName(n)));
+      await setRemoteShas(uid, present);
+      state.last_storage_check = new Date().toISOString();
+    } catch (e) {
+      if (e instanceof SbError && e.status === 401) throw e;
+      r.errors.push(`illustrations : ${(e as Error).message}`);
+    }
+  }
+
   // 4. RÉCEPTION — réponses, sessions, réglages
   const remoteAtt = await selectAll<{ data: Attempt; row_seq: number }>(sb, token, "attempts", "data", state.cursors.attempts);
   const localAttIds = new Set((await getAll<Attempt>("attempts")).map((a) => a.id));
@@ -191,7 +267,7 @@ async function syncOnce(sb: Supabase, session: SbSession): Promise<SbResult> {
   if (remoteSet.length) state.cursors.settings = remoteSet[remoteSet.length - 1].row_seq;
 
   const now = new Date().toISOString();
-  await setSbState(uid, { ...state, first_sync_at: state.first_sync_at ?? now, last_success: now, last_error: r.errors[0] });
+  await setSbState(uid, { ...state, first_sync_at: state.first_sync_at ?? now, last_success: now, last_error: r.errors[0], images_waiting: waiting });
   return r;
 }
 
@@ -216,9 +292,15 @@ export async function runSbSync(fetchImpl?: typeof fetch): Promise<SbResult> {
 }
 
 /** Nombre d'éléments locaux pas encore envoyés (pour l'affichage). */
-export async function pendingCounts(): Promise<{ attempts: number; sessions: number; packs: number }> {
+export async function pendingCounts(): Promise<{ attempts: number; sessions: number; packs: number; images: number }> {
   const att = (await getAll<Attempt & { _sb?: number }>("attempts")).filter((a) => a._sb !== 1).length;
   const ses = (await getAll<SessionRecord & { _sb?: number }>("sessions")).filter((s) => s._sb !== 1).length;
   const packs = packsToUpload(await getAll<PackRow>("packs"), new Set()).filter((p) => (p as any)._sb !== 1).length;
-  return { attempts: att, sessions: ses, packs };
+  let images = 0;
+  const session = await getSbSession();
+  if (session) {
+    const data = await loadAll();
+    images = shasToUpload(referencedShas(data.content), await blobShas(), await getRemoteShas(session.user.id)).length;
+  }
+  return { attempts: att, sessions: ses, packs, images };
 }

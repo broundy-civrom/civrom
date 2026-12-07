@@ -39,6 +39,18 @@ Une organisation séparée isole aussi les réglages et les membres du projet de
 
 Le script peut être relancé sans risque : il ne supprime aucune donnée.
 
+## Étape 3 bis — Créer l'espace de stockage des illustrations (lot 4)
+
+Nécessaire pour les illustrations des cours et des QCM. À faire une seule fois, avant d'importer le premier paquet illustré.
+
+1. Vérifier en haut de l'écran : organisation **broundy-civrom**, projet **civrom**.
+2. **SQL Editor** → *New query* → coller **tout** le fichier `supabase/storage.sql` (https://github.com/broundy-civrom/civrom/blob/main/supabase/storage.sql, bouton *Copy raw file*) → **Run**. Résultat attendu : *Success. No rows returned*.
+3. Vérification : menu **Storage** → l'espace **civrom-images** apparaît, marqué privé (pas de mention *Public*).
+
+Ce script crée un espace **privé** : chaque compte n'accède qu'à son propre dossier, un fichier déposé n'est jamais modifié, seuls les formats WebP, JPEG et PNG de 1,5 Mo au plus sont acceptés. Il peut être relancé sans risque.
+
+Tant qu'aucune illustration n'est importée, l'application ne sollicite pas cet espace.
+
 ## Étape 4 — Créer ton compte (et lui seul)
 
 1. **Authentication** → **Users** → *Add user* → **Create new user**.
@@ -88,7 +100,7 @@ Sur l'iPad, l'iPhone et tout autre appareil : ouvrir l'appli **depuis son icône
 ## À savoir sur l'offre gratuite
 
 - Un projet gratuit **sans activité pendant 7 jours est mis en pause**. En révisant régulièrement, cela n'arrive pas. En cas de pause : bouton *Restore* dans le tableau de bord Supabase. Pendant une pause, l'appli fonctionne normalement hors ligne et synchronise dès la reprise.
-- Quota : 500 Mo de base par projet, soit bien plus que nécessaire (une réponse ≈ 1 Ko).
+- Quota : 500 Mo de base par projet, soit bien plus que nécessaire (une réponse ≈ 1 Ko) ; 1 Go pour les fichiers des illustrations (une illustration ≈ 100 à 350 Ko) ; 5 Go de téléchargements par mois (chaque image n'est téléchargée qu'une fois par appareil).
 
 ## En cas de problème
 
@@ -98,5 +110,7 @@ Sur l'iPad, l'iPhone et tout autre appareil : ouvrir l'appli **depuis son icône
 | adresse e-mail non confirmée | recréer le compte en cochant *Auto Confirm User* |
 | tables introuvables | relancer `schema.sql` dans le projet **civrom** (étape 3) |
 | clé publique invalide | recopier la *Publishable key* du projet **civrom** (pas la clé secrète) |
+| espace de stockage des illustrations introuvable | exécuter `supabase/storage.sql` dans le projet **civrom** (étape 3 bis) |
+| illustration en attente de synchronisation | l'appareil qui a importé le paquet n'a pas encore envoyé l'image : synchroniser cet appareil, puis celui-ci |
 | pas de connexion au serveur | hors ligne, adresse du projet incorrecte, ou projet en pause |
 | session expirée : reconnectez-vous | se reconnecter ; aucune donnée n'est perdue |

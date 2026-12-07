@@ -6,7 +6,7 @@ name: Tests et publication
 
 on:
   push:
-    branches: [main]
+    branches: [main, "lot-*"] # tests sur les branches de travail ; publication uniquement depuis main
   pull_request:
   workflow_dispatch:
 
@@ -57,13 +57,19 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validateur Python des paquets (avec le schéma JSON)
+      - name: Validateur Python des paquets (schéma JSON et fichiers des illustrations)
         run: |
-          python -m pip install --quiet jsonschema==4.26.0
+          python -m pip install --quiet jsonschema==4.26.0 pillow==13.0.0
           python contenu-format/valider_paquet.py contenu-format/exemple-paquet.json
+          python contenu-format/valider_paquet.py contenu-format/exemple-illustre/exemple-paquet-illustre.json
           python contenu-format/valider_paquet.py public/content/00-structure.json
           python contenu-format/valider_paquet.py public/demo/paquet-demo.json
           python contenu-format/valider_paquet.py tests/fixtures/test-p2-m08.json
+          python contenu-format/valider_paquet.py tests/fixtures/illustre/v1/test-illustre_v1.json
+          python contenu-format/valider_paquet.py tests/fixtures/illustre/v2/test-illustre_v2.json
+
+      - name: Script de préparation des images (preparer_images.py)
+        run: python tests/python/test_preparer.py
 
       - name: Compilation
         run: bun run build
@@ -88,6 +94,10 @@ jobs:
           path: .psycho/source
           persist-credentials: false
 
+      # Depuis le lot 4 (illustrations), le programme de Civilisation romaine diffère de celui de Psycho 304 :
+      # la comparaison octet par octet (tests/fidelite/) ne s'applique plus qu'à la version marquée
+      # « copie-fidele-psycho304 » (commit 17553ae). Cette étape vérifie toujours que les versions
+      # verrouillées sont exactement celles de Psycho 304.
       - name: Outils identiques à Psycho 304 (recompilation à l'octet près)
         run: |
           ln -s "$GITHUB_WORKSPACE/node_modules" .psycho/source/node_modules
@@ -97,9 +107,6 @@ jobs:
           echo "recompilé : $a"; echo "publié     : $b"
           if [ "$a" != "$b" ]; then echo "::error::les versions verrouillées ne reproduisent pas Psycho 304 à l'identique"; exit 1; fi
           echo "- ✓ Bun 1.4.4 + bun.lock recompilent Psycho 304 à l'octet près" >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Fidélité à Psycho 304 (même programme, seuls les noms et textes prévus diffèrent)
-        run: node tests/fidelite/comparer-bundles.mjs .psycho/site/app.js dist/app.js
 
       - name: Navigateur pour les tests d'interface
         run: node_modules/.bin/playwright install --with-deps chromium
@@ -111,6 +118,7 @@ jobs:
           node tests/ui/ui-check.mjs
           node tests/ui/supabase-check.mjs
           node tests/ui/sync-check.mjs
+          node tests/ui/illustrations-check.mjs
           PSYCHO_DIST="$GITHUB_WORKSPACE/.psycho/site" node tests/ui/isolation-check.mjs
           TEST_UPDATE=1 node tests/ui/offline-check.mjs
 
@@ -159,6 +167,15 @@ jobs:
           psql -v ON_ERROR_STOP=1 -q -At -f supabase/tests/schema-test.sql | tee resultats-sql.txt
           grep -q "TOUS LES TESTS SQL RÉUSSIS (14)" resultats-sql.txt
           { echo "## Schéma Supabase"; echo; grep -E "^(✓|✗)|TESTS SQL" resultats-sql.txt | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Espace de stockage des illustrations (exécuté deux fois), puis tests
+        run: |
+          psql -v ON_ERROR_STOP=1 -q -f supabase/tests/storage-stub.sql
+          psql -v ON_ERROR_STOP=1 -q -f supabase/storage.sql
+          psql -v ON_ERROR_STOP=1 -q -f supabase/storage.sql
+          psql -v ON_ERROR_STOP=1 -q -At -f supabase/tests/storage-test.sql | tee resultats-stockage.txt
+          grep -q "TOUS LES TESTS DE STOCKAGE RÉUSSIS (10)" resultats-stockage.txt
+          { echo; echo "## Stockage des illustrations"; echo; grep -E "^(✓|✗)|TESTS DE STOCKAGE" resultats-stockage.txt | sed 's/^/- /'; } >> "$GITHUB_STEP_SUMMARY"
 
   publication:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

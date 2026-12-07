@@ -1,6 +1,7 @@
 // Accès aux données de l'application : chargement, import, réponses, sauvegarde.
 
-import { deleteDatabase, get, getAll, put, writeBatch, type StoreName } from "./idb";
+import { deleteDatabase, get, getAll, getAllKeys, put, writeBatch, type StoreName } from "./idb";
+import { detectMime, fromBase64, localGarbage, referencedShas, sha256Hex, toBase64, type BlobRow } from "../core/assets";
 import { planImport, packKey, summarizeCounts, type ImportPlan } from "../core/importer";
 import { hkey, makeBackup, mergeBackup, type BackupFile, type HistoryRow, type MergeSummary, type PackRow, type SettingRow, type Snapshot } from "../core/backup";
 import type { Attempt, ContentPack, ContentState, SessionRecord, Settings } from "../core/types";
@@ -66,12 +67,31 @@ export async function requestPersistence(): Promise<boolean | null> {
   }
 }
 
-export async function commitImport(pack: ContentPack, plan: ImportPlan, now = new Date().toISOString(), source: PackRow["source"] = "import"): Promise<void> {
+export async function commitImport(pack: ContentPack, plan: ImportPlan, now = new Date().toISOString(), source: PackRow["source"] = "import", blobs: BlobRow[] = []): Promise<void> {
   const ops: { store: StoreName; put: unknown }[] = [];
+  for (const b of blobs) ops.push({ store: "blobs", put: b }); // fichiers image : dans la même transaction que le paquet
   for (const h of plan.history) ops.push({ store: "history", put: { ...h, hkey: hkey(h.collection, h.id, h.version) } });
   for (const w of plan.writes) ops.push({ store: w.collection, put: w.item });
   ops.push({ store: "packs", put: { key: plan.packKey, imported_at: now, raw: pack, report: summarizeCounts(plan.counts), source, _synced: source === "import" ? 0 : 1 } satisfies PackRow });
   await writeBatch(ops); // atomique : tout ou rien
+  if (plan.writes.some((w) => w.collection === "assets")) await collectBlobGarbage();
+}
+
+// ——— Fichiers des illustrations ———
+
+export async function blobShas(): Promise<Set<string>> {
+  return new Set((await getAllKeys("blobs")).map(String));
+}
+
+export const getBlob = (sha: string) => get<BlobRow>("blobs", sha);
+
+/** Supprime de l'appareil les fichiers qu'aucune illustration en vigueur n'utilise plus (images remplacées). */
+export async function collectBlobGarbage(): Promise<number> {
+  const content = emptyContent();
+  for (const a of await getAll<any>("assets")) content.assets.set(a.id, a);
+  const garbage = localGarbage([...(await blobShas())].map((sha256) => ({ sha256 })), referencedShas(content));
+  await writeBatch(garbage.map((sha) => ({ store: "blobs" as StoreName, del: sha })));
+  return garbage.length;
 }
 
 export function previewImport(content: ContentState, pack: ContentPack): ImportPlan {
@@ -104,14 +124,34 @@ function snapshot(d: AppData): Snapshot {
   return { content, history: d.history, packs: d.packs, attempts: d.attempts, sessions: d.sessions, settings: d.settingRows };
 }
 
-export function exportBackup(d: AppData): BackupFile {
-  return makeBackup(snapshot(d), APP_VERSION, d.deviceId);
+/** Sauvegarde complète, fichiers des illustrations en vigueur compris. */
+export async function exportBackup(d: AppData): Promise<BackupFile> {
+  const backup = makeBackup(snapshot(d), APP_VERSION, d.deviceId);
+  const blobs: NonNullable<BackupFile["blobs"]> = [];
+  for (const sha of referencedShas(d.content)) {
+    const b = await getBlob(sha);
+    if (b) blobs.push({ sha256: b.sha256, mime: b.mime, bytes: b.bytes, data: toBase64(b.data) });
+  }
+  return { ...backup, blobs };
 }
 
-export async function restoreBackup(d: AppData, backup: BackupFile): Promise<MergeSummary> {
+export async function restoreBackup(d: AppData, backup: BackupFile): Promise<MergeSummary & { images: number }> {
   const { ops, summary } = mergeBackup(snapshot(d), backup);
+  const have = await blobShas();
+  const now = new Date().toISOString();
+  let images = 0;
+  for (const b of backup.blobs ?? []) {
+    if (have.has(b.sha256)) continue;
+    const data = fromBase64(b.data);
+    const mime = detectMime(data);
+    if (!mime || (await sha256Hex(data)) !== b.sha256) continue; // fichier altéré : ignoré
+    ops.push({ store: "blobs", put: { sha256: b.sha256, mime, bytes: data.byteLength, data, added_at: now } satisfies BlobRow });
+    have.add(b.sha256);
+    images++;
+  }
   await writeBatch(ops as { store: StoreName; put: unknown }[]);
-  return summary;
+  await collectBlobGarbage();
+  return { ...summary, images };
 }
 
 /** Supprime les données de démonstration (identifiants P0) et la progression associée. */

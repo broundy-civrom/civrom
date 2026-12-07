@@ -30,6 +30,8 @@ export interface BackupFile extends Snapshot {
   exported_at: string;
   app_version: string;
   device_id: string;
+  /** Fichiers des illustrations en vigueur (base64), depuis le lot 4 ; absent des sauvegardes plus anciennes. */
+  blobs?: { sha256: string; mime: string; bytes: number; data: string }[];
 }
 
 export const hkey = (collection: string, id: string, version: number) => `${collection}:${id}@${version}`;

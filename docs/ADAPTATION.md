@@ -74,11 +74,11 @@ Le champ `vignette` sert au texte du document à étudier.
 
 1. Installation stricte depuis `bun.lock`.
 2. Vérification TypeScript.
-3. 66 tests automatiques : les 51 de Psycho 304 + 9 tests de séparation et de configuration + 6 tests du format des contenus (`tests/isolation.test.ts`).
+3. 92 tests automatiques : les 51 de Psycho 304 + 9 tests de séparation et de configuration + 6 tests du format des contenus + 26 tests des illustrations ; 12 vérifications du script de préparation des images (`tests/isolation.test.ts`).
 4. Compilation, puis vérification qu'aucun nom `psycho304` ne figure dans le site compilé.
 5. Recompilation de Psycho 304 depuis son code source avec les mêmes versions : doit être identique octet par octet au site publié de Psycho 304.
-6. Fidélité (`tests/fidelite/comparer-bundles.mjs`) : même programme que Psycho 304 ; les seules différences autorisées sont les 28 textes et noms listés dans `tests/fidelite/differences-attendues.json`.
-7. Tests d'interface dans Chromium : parcours complet (17), Supabase (26), synchronisation GitHub (18), hors ligne et mise à jour (15), et séparation sur un même site avec Psycho 304 (15) : données, caches, thème et fonctionnement hors ligne de Psycho 304 inchangés après installation, import, refus de fichiers et effacement complet de Civilisation romaine.
+6. ~~Fidélité octet par octet à Psycho 304~~ : retirée au lot 4 (illustrations) ; elle reste valable pour le commit `17553ae`.
+7. Tests d'interface dans Chromium : parcours complet (17), Supabase (27), illustrations (41), synchronisation GitHub (18), hors ligne et mise à jour (15), et séparation sur un même site avec Psycho 304 (15) : données, caches, thème et fonctionnement hors ligne de Psycho 304 inchangés après installation, import, refus de fichiers et effacement complet de Civilisation romaine.
 
 En parallèle, le travail `schema-sql` exécute le script Supabase deux fois de suite sur PostgreSQL 16 (il doit être ré-exécutable), puis les 14 tests du schéma : doublons ignorés, version la plus récente gagnante, modifications et suppressions interdites, isolation entre comptes, accès sans connexion refusé. La publication attend la réussite des deux travaux.
 
@@ -120,6 +120,24 @@ Séparation avec le projet Supabase de Psycho 304 :
 - Psycho 304 tourne sur un autre site (`broundy-sources.github.io`) avec sa propre base locale, inaccessible depuis Civilisation romaine (voir le test de séparation dans le navigateur).
 
 Contrôle complémentaire possible, après coup : dans le projet de Psycho 304, *Authentication → Users* ne doit pas contenir `test@civrom.invalid`, et `attempts`, triée par `created_at`, ne doit contenir aucune ligne créée le 7 décembre 2026 entre 15 h 05 et 15 h 15 (hors révisions de Psycho 304 faites à ce moment-là).
+
+## Illustrations (lot 4) — première fonctionnalité propre à Civilisation romaine
+
+Validé par Dimitri le 7 décembre 2026 : Civilisation romaine dispose désormais d'une fonctionnalité que Psycho 304 n'a pas. **La dernière version strictement identique à Psycho 304 est le commit `17553ae`** (étiquette `copie-fidele-psycho304`). La comparaison octet par octet (`tests/fidelite/`) ne s'applique plus qu'à cette version et a été retirée du workflow ; la recompilation de Psycho 304 avec les versions verrouillées reste vérifiée. Psycho 304 n'a pas été modifié.
+
+Ce qui a été ajouté :
+
+- **Format 1.1.0** (les paquets 1.0.0 restent acceptés) : liste `assets` (illustrations : identifiant `<module>-F<nnn>`, fichier, empreinte SHA-256, format, poids, dimensions, description `alt`, légende, crédit, sources, version) ; champ `figure` des questions (image au-dessus de l'énoncé ; « Étude de document » = texte et/ou image) ; bloc `figure` des cours.
+- **Import** : le JSON et ses images se déposent ensemble ; tout paquet dont une image manque, est altérée, n'est pas une image WebP/JPEG/PNG ou dépasse 1,5 Mo est refusé en entier.
+- **Base locale v2** : magasins `assets` et `blobs` (fichiers, clé = empreinte). La mise à jour depuis la v1 n'ajoute que ces magasins (testé : réponses et réglages conservés).
+- **Affichage** : `src/ui/figure.tsx` (image hors ligne depuis l'appareil, description si le fichier n'est pas encore arrivé, agrandissement plein écran avec pincement, molette, boutons, déplacement, double-tap, Échap).
+- **Correction / remplacement** : même identifiant, `version` + 1, nouveau fichier. Les questions et les cours pointent vers l'identifiant et affichent toujours la version en vigueur ; les questions qui affichent une image remplacée sont signalées « à revérifier » ; l'ancienne version reste dans l'historique ; son fichier est supprimé de l'appareil à l'import et de Supabase après 7 jours ; une ancienne livraison réimportée est ignorée.
+- **Synchronisation** : espace privé Supabase `civrom-images` (`supabase/storage.sql`), un dossier par compte, un fichier par empreinte ; envoi après les paquets, téléchargement des seules images en vigueur, nettoyage quotidien des fichiers remplacés après un délai de grâce de 7 jours. Sans illustration, l'espace n'est jamais sollicité.
+- **Sauvegarde** : l'export contient les images en vigueur (base64) ; la restauration les remet en place.
+- **Outils pour ChatGPT** : `preparer_images.py` (redimensionnement à 1600 px, suppression des métadonnées, WebP, nommage `<id>_v<version>.webp`, champs complétés, validation), validateur Python étendu aux fichiers, documentation (section 11 de `FORMAT_CONTENUS.md`), exemple `contenu-format/exemple-illustre/`.
+- Limite connue : la *sauvegarde supplémentaire GitHub* (facultative, non configurée) ne transporte pas les fichiers des illustrations ; Supabase et l'export de sauvegarde le font.
+
+Tests ajoutés : 26 tests automatiques (`tests/illustrations.test.ts`), 41 vérifications dans le navigateur (`tests/ui/illustrations-check.mjs` : import, refus, affichage, zoom, hors ligne, remplacement, sauvegarde, synchronisation entre appareils, nettoyage, mise à jour de la base), 12 vérifications du script de préparation (`tests/python/test_preparer.py`), 10 tests SQL de l'espace de stockage (`supabase/tests/storage-test.sql`), et 1 vérification ajoutée au test Supabase (espace jamais sollicité sans illustration). Tous les tests existants sont conservés.
 
 ## Format des contenus (lot 3)
 

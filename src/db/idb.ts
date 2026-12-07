@@ -1,7 +1,8 @@
 // Petite surcouche IndexedDB (promesses). Les migrations n'effacent jamais un magasin existant.
 
 export const DB_NAME = "civrom";
-export const DB_VERSION = 1;
+// v2 (lot 4) : ajout des magasins « assets » (illustrations) et « blobs » (fichiers image).
+export const DB_VERSION = 2;
 
 export const STORES = {
   sources: { keyPath: "id" },
@@ -10,6 +11,8 @@ export const STORES = {
   concepts: { keyPath: "id" },
   courses: { keyPath: "id" },
   questions: { keyPath: "id" },
+  assets: { keyPath: "id" },
+  blobs: { keyPath: "sha256" },
   history: { keyPath: "hkey" },
   packs: { keyPath: "key" },
   attempts: { keyPath: "id" },
@@ -28,7 +31,7 @@ export function openDb(name = DB_NAME): Promise<IDBDatabase> {
     const req = indexedDB.open(name, DB_VERSION);
     req.onupgradeneeded = () => {
       const db = req.result;
-      // Migration v0 → v1 : création des magasins manquants uniquement.
+      // Migrations (v0 → v1 → v2) : création des magasins manquants uniquement, rien n'est effacé.
       for (const [store, opts] of Object.entries(STORES)) {
         if (!db.objectStoreNames.contains(store)) {
           const os = db.createObjectStore(store, opts);
@@ -61,6 +64,15 @@ export async function getAll<T>(store: StoreName): Promise<T[]> {
   return new Promise((resolve, reject) => {
     const req = db.transaction(store).objectStore(store).getAll();
     req.onsuccess = () => resolve(req.result as T[]);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function getAllKeys(store: StoreName): Promise<IDBValidKey[]> {
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const req = db.transaction(store).objectStore(store).getAllKeys();
+    req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error);
   });
 }

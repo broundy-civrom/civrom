@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "./store";
 import { Bar, CATEGORY_FR, Chip, DIFFICULTY_FR, Icon, MODE_FR, Modal, RichText, Seg, TYPE_HINT } from "./components";
 import { SectionView, SourceLine, sectionsFor } from "./courses";
+import { Figure } from "./figure";
 import { buildSession, countAvailable, displayOrder, gradeAnswer, partOfModule, type Grade } from "../core/qcm";
 import { currentErrors, formatDuration } from "../core/progress";
 import type { Confidence, Difficulty, SessionConfig, TrainingMode } from "../core/types";
@@ -207,6 +208,7 @@ function QuestionView() {
         <span className="tag">{DIFFICULTY_FR[q.difficulty]}</span>
         {!data.attempts.some((a) => a.question_id === q.id && a.session_id !== rec.id) && <span className="tag tag-accent">Nouvelle</span>}
       </div>
+      {q.figure && <Figure key={`${q.id}-${q.figure.asset_id}`} figure={q.figure} variant="question" />}
       {q.vignette && <div className="vignette"><RichText text={q.vignette} /></div>}
       <div className="stem"><RichText text={q.question} /></div>
       <div className="hint">{TYPE_HINT[q.type]}</div>

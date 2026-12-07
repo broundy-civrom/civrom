@@ -1,0 +1,264 @@
+{
+  "format": "civrom-content",
+  "format_version": "1.1.0",
+  "pack": {
+    "id": "test-illustre",
+    "title": "[TEST] Module illustré fictif",
+    "version": 1,
+    "kind": "content",
+    "generated_at": "2026-12-07",
+    "generator": "tests"
+  },
+  "sources": [
+    {
+      "id": "P2-TESTDOC",
+      "kind": "other",
+      "title": "[TEST] Document fictif",
+      "integration_status": "integrated"
+    }
+  ],
+  "modules": [
+    {
+      "id": "P2-M09",
+      "part_id": "P2",
+      "number": 9,
+      "title": "[TEST] Module illustré",
+      "status": "active",
+      "source_ids": [
+        "P2-TESTDOC"
+      ]
+    }
+  ],
+  "concepts": [
+    {
+      "id": "P2-M09-C001",
+      "module_id": "P2-M09",
+      "title": "[TEST] Notion illustrée",
+      "summary": "Notion fictive.",
+      "sources": [
+        {
+          "source_id": "P2-TESTDOC",
+          "location": "p. 1"
+        }
+      ],
+      "assessment": "evaluated",
+      "verification_status": "verified"
+    }
+  ],
+  "assets": [
+    {
+      "id": "P2-M09-F001",
+      "module_id": "P2-M09",
+      "file": "P2-M09-F001_v1.webp",
+      "sha256": "6ba9a189ea2c8f4124bd1ddd0a307a54598a68125d4efcc1b028976bc39e7c12",
+      "mime": "image/webp",
+      "bytes": 11284,
+      "width": 800,
+      "height": 533,
+      "alt": "[TEST] Carte fictive avec trois lieux A, B, C",
+      "caption": "[TEST] Légende de la carte",
+      "credit": "[TEST] Document fictif",
+      "sources": [
+        {
+          "source_id": "P2-TESTDOC",
+          "location": "p. 1"
+        }
+      ],
+      "version": 1
+    },
+    {
+      "id": "P2-M09-F002",
+      "module_id": "P2-M09",
+      "file": "P2-M09-F002_v1.webp",
+      "sha256": "3be970220c23641f4661522228179612d644810c3c3da6dc85436d8f5631b555",
+      "mime": "image/webp",
+      "bytes": 9580,
+      "width": 800,
+      "height": 533,
+      "alt": "[TEST] Schéma fictif en trois étapes",
+      "sources": [
+        {
+          "source_id": "P2-TESTDOC",
+          "location": "p. 2"
+        }
+      ],
+      "version": 1
+    }
+  ],
+  "courses": [
+    {
+      "id": "P2-M09-COURS",
+      "module_id": "P2-M09",
+      "title": "[TEST] Cours illustré",
+      "review_status": "validated",
+      "version": 1,
+      "sections": [
+        {
+          "id": "P2-M09-S01",
+          "title": "[TEST] Carte",
+          "concept_ids": [
+            "P2-M09-C001"
+          ],
+          "blocks": [
+            {
+              "type": "text",
+              "text": "Texte fictif."
+            },
+            {
+              "type": "figure",
+              "asset_id": "P2-M09-F001"
+            }
+          ]
+        },
+        {
+          "id": "P2-M09-S02",
+          "title": "[TEST] Schéma",
+          "concept_ids": [
+            "P2-M09-C001"
+          ],
+          "blocks": [
+            {
+              "type": "figure",
+              "asset_id": "P2-M09-F002",
+              "caption": "[TEST] Légende du schéma dans le cours"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "P2-M09-Q001",
+      "module_id": "P2-M09",
+      "concept_ids": [
+        "P2-M09-C001"
+      ],
+      "type": "single_choice",
+      "category": "clinical_vignette",
+      "difficulty": "basic",
+      "figure": {
+        "asset_id": "P2-M09-F001"
+      },
+      "question": "[TEST] Question illustrée 1",
+      "options": [
+        {
+          "id": "a",
+          "text": "Réponse A"
+        },
+        {
+          "id": "b",
+          "text": "Réponse B"
+        },
+        {
+          "id": "c",
+          "text": "Réponse C"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Test.",
+      "option_explanations": {
+        "a": "Juste.",
+        "b": "Faux.",
+        "c": "Faux."
+      },
+      "sources": [
+        {
+          "source_id": "P2-TESTDOC",
+          "location": "p. 1"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    },
+    {
+      "id": "P2-M09-Q002",
+      "module_id": "P2-M09",
+      "concept_ids": [
+        "P2-M09-C001"
+      ],
+      "type": "single_choice",
+      "category": "knowledge",
+      "difficulty": "basic",
+      "figure": {
+        "asset_id": "P2-M09-F002"
+      },
+      "question": "[TEST] Question illustrée 2",
+      "options": [
+        {
+          "id": "a",
+          "text": "Réponse A"
+        },
+        {
+          "id": "b",
+          "text": "Réponse B"
+        },
+        {
+          "id": "c",
+          "text": "Réponse C"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Test.",
+      "option_explanations": {
+        "a": "Juste.",
+        "b": "Faux.",
+        "c": "Faux."
+      },
+      "sources": [
+        {
+          "source_id": "P2-TESTDOC",
+          "location": "p. 1"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    },
+    {
+      "id": "P2-M09-Q003",
+      "module_id": "P2-M09",
+      "concept_ids": [
+        "P2-M09-C001"
+      ],
+      "type": "single_choice",
+      "category": "knowledge",
+      "difficulty": "basic",
+      "question": "[TEST] Question illustrée 3",
+      "options": [
+        {
+          "id": "a",
+          "text": "Réponse A"
+        },
+        {
+          "id": "b",
+          "text": "Réponse B"
+        },
+        {
+          "id": "c",
+          "text": "Réponse C"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "Test.",
+      "option_explanations": {
+        "a": "Juste.",
+        "b": "Faux.",
+        "c": "Faux."
+      },
+      "sources": [
+        {
+          "source_id": "P2-TESTDOC",
+          "location": "p. 1"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    }
+  ]
+}

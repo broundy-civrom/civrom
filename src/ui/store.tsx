@@ -77,7 +77,7 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
       sbEmail: sbSess?.user.email,
       sbLast: sbSt?.last_success,
       sbError: sbSt?.last_error,
-      pending: p.attempts + p.sessions + p.packs,
+      pending: p.attempts + p.sessions + p.packs + p.images,
       configured: !!cfg,
       label: cfg?.device_label,
       repo: cfg ? `${cfg.owner}/${cfg.repo}` : undefined,
@@ -103,7 +103,7 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
           out.pulled += r.pulled.attempts;
           out.packs += r.pulled.packs.length;
           out.errors.push(...r.errors);
-          changed ||= !!(r.pulled.attempts || r.pulled.packs.length || r.pulled.sessions || r.pulled.settings);
+          changed ||= !!(r.pulled.attempts || r.pulled.packs.length || r.pulled.sessions || r.pulled.settings || r.pulled.images);
         } catch (e) {
           out.errors.push(`Supabase : ${(e as Error).message}`);
         }

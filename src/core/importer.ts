@@ -42,6 +42,7 @@ export function planImport(state: ContentState, pack: ContentPack, now = new Dat
   const writes: ImportPlan["writes"] = [];
   const history: HistoryEntry[] = [];
   const warnings: string[] = [];
+  const replacedAssets = new Set<string>();
 
   for (const coll of COLLECTIONS) {
     for (const incoming of (pack[coll] as any[] | undefined) ?? []) {
@@ -80,6 +81,22 @@ export function planImport(state: ContentState, pack: ContentPack, now = new Dat
       else if (current._needs_recheck) item._needs_recheck = true;
       writes.push({ collection: coll, item });
       counts[coll].updated++;
+      if (coll === "assets" && current.sha256 !== incoming.sha256) replacedAssets.add(incoming.id);
+    }
+  }
+
+  // Illustration remplacée (nouveau fichier) : les questions qui l'affichent sont à revérifier,
+  // comme lorsqu'un énoncé change. Leur progression est conservée.
+  if (replacedAssets.size) {
+    const pending = new Map(writes.filter((w) => w.collection === "questions").map((w) => [w.item.id, w.item]));
+    const targets = new Map<string, any>(state.questions);
+    for (const [id, item] of pending) targets.set(id, item);
+    for (const q of targets.values()) {
+      if (!q.figure || !replacedAssets.has(q.figure.asset_id) || q._needs_recheck) continue;
+      const w = pending.get(q.id);
+      if (w) w._needs_recheck = true;
+      else writes.push({ collection: "questions", item: { ...q, _needs_recheck: true, _updated_at: now } });
+      warnings.push(`${q.id} : illustration ${q.figure.asset_id} remplacée — question à revérifier`);
     }
   }
   return { packKey: key, counts, writes, history, warnings };
@@ -100,6 +117,7 @@ export function summarizeCounts(counts: Record<CollectionName, ImportCounts>): s
     concepts: "notions",
     courses: "cours",
     questions: "questions",
+    assets: "illustrations",
   };
   const parts: string[] = [];
   for (const c of COLLECTIONS) {

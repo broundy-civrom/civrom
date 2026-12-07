@@ -36,16 +36,18 @@ Sans Bun, n'importe quel serveur statique fonctionne : `python3 -m http.server 5
 bun run build          # construit dist/
 bun run dev            # reconstruit à chaque modification
 bun install --frozen-lockfile   # versions exactes de bun.lock (Bun 1.4.4)
-bun run test           # tests du noyau, des synchronisations et de la séparation (66 tests)
+bun run test           # tests du noyau, des synchronisations et de la séparation (92 tests)
 bun run typecheck      # vérification TypeScript du noyau
 bun run serve &
 node tests/ui/ui-check.mjs                  # parcours complet (17 vérifications)
 TEST_UPDATE=1 node tests/ui/offline-check.mjs  # hors ligne + mise à jour (15 vérifications)
 node tests/ui/sync-check.mjs                # sauvegarde GitHub, 2 appareils (18 vérifications)
-node tests/ui/supabase-check.mjs            # compte Supabase : migration, 2 appareils, hors ligne, sessions (26 vérifications)
-# Schéma SQL sur un PostgreSQL local : supabase/tests/ (stub Supabase + 14 tests RLS/déclencheurs)
+node tests/ui/supabase-check.mjs            # compte Supabase : migration, 2 appareils, hors ligne, sessions (27 vérifications)
+node tests/ui/illustrations-check.mjs       # illustrations : import, zoom, hors ligne, remplacement, synchro, nettoyage (41 vérifications)
+python3 tests/python/test_preparer.py       # script de préparation des images (12 vérifications, Pillow requis)
+# Schéma SQL sur un PostgreSQL local : supabase/tests/ (stub Supabase + 14 tests RLS/déclencheurs, + 10 tests de l'espace de stockage)
 PSYCHO_DIST=<site publié de Psycho 304> node tests/ui/isolation-check.mjs   # séparation, même site (15 vérifications)
-node tests/fidelite/comparer-bundles.mjs <app.js de Psycho 304> dist/app.js  # fidélité à Psycho 304
+node tests/fidelite/comparer-bundles.mjs <app.js de Psycho 304> dist/app.js  # fidélité à Psycho 304 (valable jusqu'au commit 17553ae, avant les illustrations)
 ```
 
 Publication : uniquement par GitHub Actions (aucune publication manuelle). Le verrou `bun.lock` se génère avec le workflow manuel « Générer le verrou des dépendances ».

@@ -6,14 +6,15 @@ import { parsePackText, validatePack, type Issue } from "../core/pack-validator"
 import { applyPlan, planImport, summarizeCounts, type ImportPlan } from "../core/importer";
 import { isBackup } from "../core/backup";
 import { isPlayable } from "../core/qcm";
-import { APP_VERSION, commitImport, exportBackup, markRechecked, purgeDemo, resetEverything, restoreBackup } from "../db/repo";
+import { APP_VERSION, blobShas, commitImport, exportBackup, markRechecked, purgeDemo, resetEverything, restoreBackup } from "../db/repo";
+import { assetsNeedingFiles, isImageName, matchFiles, type BlobRow, type IncomingFile } from "../core/assets";
 import { get, put } from "../db/idb";
 import { setSyncConfig } from "../sync/engine";
 import { getSbConfig, sbSignIn, sbSignOut } from "../sync/sb-engine";
 import { GitHub } from "../sync/github";
 import type { ContentPack } from "../core/types";
 
-interface Staged { name: string; issues: Issue[]; ok: boolean; pack?: ContentPack; plan?: ImportPlan; backup?: any; error?: string }
+interface Staged { name: string; issues: Issue[]; ok: boolean; pack?: ContentPack; plan?: ImportPlan; backup?: any; error?: string; blobs?: BlobRow[] }
 
 export function ContentPage() {
   const { data, reload, toast, setSetting, persisted } = useStore();
@@ -24,9 +25,13 @@ export function ContentPage() {
   const [confirmReset, setConfirmReset] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const stage = (inputs: { name: string; text: string }[]) => {
+  const stage = async (inputs: { name: string; text: string }[], images: IncomingFile[] = []) => {
     let sim = data.content;
     const out: Staged[] = [];
+    const have = await blobShas();
+    const usedImages = new Set<string>();
+    if (!inputs.length && images.length)
+      out.push({ name: `${images.length} image(s)`, ok: false, issues: [], error: "Des images seules ne peuvent pas être importées : les déposer en même temps que le paquet JSON qui les déclare." });
     for (const { name, text } of inputs) {
       const parsed = parsePackText(text);
       if (parsed.error) {
@@ -43,17 +48,32 @@ export function ContentPage() {
         continue;
       }
       const plan = planImport(sim, r.pack!);
+      // Illustrations : fichiers à fournir pour les images absentes de l'appareil
+      const needed = assetsNeedingFiles(plan.writes.filter((w) => w.collection === "assets").map((w) => w.item), have);
+      needed.forEach((a) => usedImages.add(a.file));
+      const { blobs, errors } = await matchFiles(needed, images);
+      if (errors.length) {
+        out.push({ name, ok: false, issues: [...r.issues, ...errors.map((message) => ({ level: "error" as const, where: "illustrations", message }))] });
+        continue;
+      }
+      blobs.forEach((b) => have.add(b.sha256));
       sim = applyPlan(sim, plan);
-      out.push({ name, ok: true, issues: r.issues, pack: r.pack, plan });
+      out.push({ name, ok: true, issues: r.issues, pack: r.pack, plan, blobs });
     }
+    const unused = images.filter((f) => !usedImages.has(f.name));
+    const target = out.find((s) => s.ok && s.pack);
+    if (unused.length && target)
+      target.issues = [...target.issues, ...unused.map((f) => ({ level: "warning" as const, where: f.name, message: "image non utilisée (déjà présente sur l'appareil, ou non déclarée dans le paquet)" }))];
     setStaged(out);
   };
 
   const onFiles = async (files: FileList | null) => {
     if (!files?.length) return;
-    const inputs = await Promise.all([...files].map(async (f) => ({ name: f.name, text: await f.text() })));
+    const all = [...files];
+    const images = await Promise.all(all.filter((f) => isImageName(f.name)).map(async (f) => ({ name: f.name, data: await f.arrayBuffer() })));
+    const inputs = await Promise.all(all.filter((f) => !isImageName(f.name)).map(async (f) => ({ name: f.name, text: await f.text() })));
     inputs.sort((a, b) => a.name.localeCompare(b.name, "fr", { numeric: true }));
-    stage(inputs);
+    await stage(inputs, images);
   };
 
   const commit = async () => {
@@ -65,9 +85,9 @@ export function ContentPage() {
         if (!s.ok) continue;
         if (s.backup) {
           const sum = await restoreBackup(data, s.backup);
-          msg = `Sauvegarde fusionnée : ${sum.attempts} réponse(s), ${sum.content} contenu(s) ajoutés`;
+          msg = `Sauvegarde fusionnée : ${sum.attempts} réponse(s), ${sum.content} contenu(s), ${sum.images} illustration(s) ajoutés`;
         } else if (s.pack && s.plan) {
-          await commitImport(s.pack, s.plan);
+          await commitImport(s.pack, s.plan, undefined, "import", s.blobs ?? []);
           n++;
         }
       }
@@ -119,19 +139,19 @@ export function ContentPage() {
 
       {/* Import */}
       <div className="card">
-        <div className="card-head"><h2>Importer des paquets JSON</h2><span className="tag">format 1.0.0</span></div>
+        <div className="card-head"><h2>Importer des paquets JSON</h2><span className="tag">format 1.1.0</span></div>
         <div
           onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
           onDragLeave={() => setDrag(false)}
           onDrop={(e) => { e.preventDefault(); setDrag(false); onFiles(e.dataTransfer.files); }}
           style={{ border: `1.5px dashed ${drag ? "var(--accent)" : "var(--line-strong)"}`, borderRadius: "var(--radius)", padding: 24, textAlign: "center", background: drag ? "var(--accent-bg)" : "transparent" }}
         >
-          <p className="muted">Déposez un ou plusieurs fichiers ici (paquets de contenus ou sauvegarde)</p>
+          <p className="muted">Déposez un ou plusieurs fichiers ici (paquets de contenus avec leurs illustrations, ou sauvegarde)</p>
           <button className="btn btn-primary" onClick={() => fileRef.current?.click()}><Icon name="upload" size={16} /> Choisir des fichiers</button>
-          <input ref={fileRef} type="file" accept=".json,application/json" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+          <input ref={fileRef} type="file" accept=".json,application/json,.webp,.jpg,.jpeg,.png,image/webp,image/jpeg,image/png" multiple hidden onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
         </div>
         <div className="faint" style={{ fontSize: "0.82rem", marginTop: 10 }}>
-          Format pour ChatGPT : <a href="./format/FORMAT_CONTENUS.md" download>documentation</a> · <a href="./format/civrom-content.schema.json" download>schéma</a> · <a href="./format/exemple-paquet.json" download>exemple</a> · <a href="./format/valider_paquet.py" download>validateur</a>
+          Format pour ChatGPT : <a href="./format/FORMAT_CONTENUS.md" download>documentation</a> · <a href="./format/civrom-content.schema.json" download>schéma</a> · <a href="./format/exemple-paquet.json" download>exemple</a> · <a href="./format/exemple-illustre/exemple-paquet-illustre.json" download>exemple illustré</a> · <a href="./format/preparer_images.py" download>préparation des images</a> · <a href="./format/valider_paquet.py" download>validateur</a>
         </div>
         <details style={{ marginTop: 12 }}>
           <summary className="muted" style={{ cursor: "pointer" }}>Ou coller le contenu JSON</summary>
@@ -252,7 +272,7 @@ export function ContentPage() {
         <h2>Sauvegarde et transfert</h2>
         <p className="muted">L'export contient tous les contenus et toute la progression. La restauration <strong>fusionne</strong> : elle n'efface jamais rien et peut servir à transférer la progression vers un autre appareil (déposez le fichier dans la zone d'import ci-dessus).</p>
         <div className="row">
-          <button className="btn btn-primary" onClick={async () => { downloadJson(`civrom-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`, exportBackup(data)); await put("meta", { key: "last_export", value: new Date().toISOString() }); toast("Sauvegarde exportée"); }}>
+          <button className="btn btn-primary" onClick={async () => { downloadJson(`civrom-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`, await exportBackup(data)); await put("meta", { key: "last_export", value: new Date().toISOString() }); toast("Sauvegarde exportée"); }}>
             <Icon name="download" size={16} /> Exporter la sauvegarde
           </button>
           <button className="btn" onClick={() => fileRef.current?.click()}>Restaurer une sauvegarde</button>
@@ -285,7 +305,7 @@ function ResetModal({ onClose }: { onClose: () => void }) {
         <input id="conf" className="input" value={txt} onChange={(e) => setTxt(e.target.value)} autoComplete="off" />
       </div>
       <div className="row" style={{ marginTop: 16 }}>
-        <button className="btn" onClick={() => downloadJson(`civrom-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`, exportBackup(data))}>Exporter d'abord</button>
+        <button className="btn" onClick={async () => downloadJson(`civrom-sauvegarde-${new Date().toISOString().slice(0, 10)}.json`, await exportBackup(data))}>Exporter d'abord</button>
         <span className="spacer" />
         <button className="btn btn-ghost" onClick={onClose}>Annuler</button>
         <button className="btn btn-danger" disabled={txt !== "EFFACER"} onClick={async () => { await resetEverything(); location.hash = "#/"; location.reload(); }}>Effacer</button>

@@ -61,6 +61,32 @@ export interface Concept {
 
 export interface TreeNode { label: string; detail?: string; children?: TreeNode[] }
 
+// ——— Illustrations (format 1.1.0) ———
+
+export type ImageMime = "image/jpeg" | "image/png" | "image/webp";
+
+/** Illustration déclarée dans un paquet. Le fichier image est livré à côté du JSON ;
+ *  son empreinte SHA-256 l'identifie de façon unique (stockage local et Supabase). */
+export interface Asset {
+  id: string; // <module>-F<nnn>
+  module_id: string;
+  file: string; // nom du fichier livré avec le paquet
+  sha256: string;
+  mime: ImageMime;
+  bytes: number;
+  width: number;
+  height: number;
+  alt: string; // description textuelle (affichée si l'image manque, lue par les lecteurs d'écran)
+  caption?: string;
+  credit?: string;
+  sources: SourceRef[];
+  version: number;
+  revision_note?: string;
+}
+
+/** Référence à une illustration depuis une question ou un bloc de cours. */
+export interface FigureRef { asset_id: string; caption?: string }
+
 export type Block =
   | { type: "text"; text: string }
   | { type: "key_point"; text: string }
@@ -70,7 +96,8 @@ export type Block =
   | { type: "diagram"; kind: "tree"; title?: string; root: TreeNode; caption?: string }
   | { type: "author"; name: string; dates?: string; contribution: string; key_works?: { title: string; year?: number }[]; concept_ids?: string[] }
   | { type: "example"; title?: string; text: string }
-  | { type: "pitfall"; text: string; concept_ids?: string[] };
+  | { type: "pitfall"; text: string; concept_ids?: string[] }
+  | { type: "figure"; asset_id: string; caption?: string };
 
 export interface Section { id: string; title: string; concept_ids: string[]; sources?: SourceRef[]; blocks: Block[] }
 
@@ -97,6 +124,7 @@ export interface Question {
   category: "knowledge" | "definition" | "distinction" | "author_date" | "application" | "clinical_vignette";
   difficulty: Difficulty;
   vignette?: string;
+  figure?: FigureRef;
   question: string;
   options: Option[];
   correct_option_ids: string[];
@@ -115,7 +143,7 @@ export interface Question {
 export interface ContentPack {
   $schema?: string;
   format: "civrom-content";
-  format_version: "1.0.0";
+  format_version: "1.0.0" | "1.1.0";
   pack: PackMeta;
   sources?: Source[];
   parts?: Part[];
@@ -123,9 +151,10 @@ export interface ContentPack {
   concepts?: Concept[];
   courses?: Course[];
   questions?: Question[];
+  assets?: Asset[];
 }
 
-export const COLLECTIONS = ["sources", "parts", "modules", "concepts", "courses", "questions"] as const;
+export const COLLECTIONS = ["sources", "parts", "modules", "concepts", "courses", "questions", "assets"] as const;
 export type CollectionName = (typeof COLLECTIONS)[number];
 
 /** Métadonnées ajoutées par l'application à chaque élément stocké. */
@@ -145,6 +174,7 @@ export interface ContentState {
   concepts: Map<string, StoredOf<Concept>>;
   courses: Map<string, StoredOf<Course>>;
   questions: Map<string, StoredOf<Question>>;
+  assets: Map<string, StoredOf<Asset>>;
 }
 
 export function emptyContent(): ContentState {
@@ -155,6 +185,7 @@ export function emptyContent(): ContentState {
     concepts: new Map(),
     courses: new Map(),
     questions: new Map(),
+    assets: new Map(),
   };
 }
 

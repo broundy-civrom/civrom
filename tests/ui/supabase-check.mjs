@@ -198,6 +198,7 @@ check("en base : toutes les lignes appartiennent au compte", Object.values(fake.
 await browser.close();
 check("adresse et clé du projet intégrées au site (seuls e-mail et mot de passe demandés)", bakedFormSeen);
 check("aucune requête vers le vrai projet Supabase pendant le test", realProjectHits === 0, `${realProjectHits} requête(s)`);
+check("sans illustration : l'espace de stockage n'est jamais sollicité", fake.stats.storage === 0, `${fake.stats.storage} requête(s)`);
 check("aucune erreur JavaScript", errs.length === 0, errs.slice(0, 3).join(" | "));
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} vérifications Supabase réussies`);
