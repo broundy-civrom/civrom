@@ -90,7 +90,36 @@ Le code de synchronisation est inchangé. L'adresse du projet et la clé publiqu
 
 Le test Supabase (`tests/ui/supabase-check.mjs`) passe par *Paramètres du serveur* pour utiliser son faux serveur, bloque toute adresse `*.supabase.co` réelle et vérifie qu'aucune requête n'a atteint le vrai projet (26 vérifications au lieu de 24).
 
-Contrôles effectués sur le vrai projet le 7 décembre 2026 (lecture seule, depuis le site publié) : inscriptions fermées (`disable_signup: true`) ; les quatre tables refusent tout accès sans connexion (401, permission refusée).
+### Vérifications sur le vrai projet (7 décembre 2026)
+
+Sécurité (lecture seule, depuis le site publié) :
+
+- inscriptions fermées (`disable_signup: true`) ;
+- les quatre tables refusent tout accès sans connexion (401, permission refusée) ;
+- le site publié joint le projet (CORS).
+
+Réglages du projet choisis par Dimitri : attribution automatique des accès API aux nouvelles tables désactivée, RLS activé automatiquement. Les droits nécessaires sont accordés explicitement par `supabase/schema.sql` ; la synchronisation réelle le confirme.
+
+Synchronisation, avec un compte de test créé pour l'occasion puis supprimé :
+
+| Étape | Résultat |
+|---|---|
+| Appareil 1 (navigateur intégré de l'appli Claude) : connexion, import de la démonstration, 3 réponses (choix unique, choix multiple, vrai/faux), synchronisation | 3 réponses, 1 session, rien en attente |
+| Appareil 2 (appareil de Dimitri) : connexion, import de la démonstration | les 3 réponses reçues |
+| Appareil 2 : 1 réponse supplémentaire | 4 réponses |
+| Appareil 1 : synchronisation | « 1 réponse(s) reçue(s) » ; 4 réponses, 2 sessions |
+| Projet civrom, Table Editor | `attempts` : 4, `sessions` : 2, `content_packs` : 0 (la démonstration n'est jamais envoyée) |
+| Suppression du compte de test | tables vides (suppression en cascade) |
+| Nettoyage | appareils 1 et 2 déconnectés et réinitialisés |
+
+Séparation avec le projet Supabase de Psycho 304 :
+
+- le nombre de lignes du projet Psycho 304 n'avait pas été relevé avant le test : la comparaison avant/après n'a pas été faite ;
+- le site de Civilisation romaine ne connaît qu'une seule adresse Supabase réelle, celle du projet civrom (vérifié dans tout le code : les autres adresses sont des exemples ou de faux serveurs de test) ;
+- le compte de test n'existait que dans le projet civrom, et toutes les lignes produites par le test (4 réponses, 2 sessions) s'y sont retrouvées, puis en ont disparu avec lui ;
+- Psycho 304 tourne sur un autre site (`broundy-sources.github.io`) avec sa propre base locale, inaccessible depuis Civilisation romaine (voir le test de séparation dans le navigateur).
+
+Contrôle complémentaire possible, après coup : dans le projet de Psycho 304, *Authentication → Users* ne doit pas contenir `test@civrom.invalid`, et `attempts`, triée par `created_at`, ne doit contenir aucune ligne créée le 7 décembre 2026 entre 15 h 05 et 15 h 15 (hors révisions de Psycho 304 faites à ce moment-là).
 
 ## Reste à adapter (lot « format des contenus »)
 
