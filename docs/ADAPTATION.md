@@ -74,17 +74,23 @@ Le champ `vignette` sert au texte du document à étudier.
 
 1. Installation stricte depuis `bun.lock`.
 2. Vérification TypeScript.
-3. 59 tests automatiques : les 51 de Psycho 304 + 8 tests de séparation (`tests/isolation.test.ts`).
+3. 60 tests automatiques : les 51 de Psycho 304 + 9 tests de séparation et de configuration (`tests/isolation.test.ts`).
 4. Compilation, puis vérification qu'aucun nom `psycho304` ne figure dans le site compilé.
 5. Recompilation de Psycho 304 depuis son code source avec les mêmes versions : doit être identique octet par octet au site publié de Psycho 304.
 6. Fidélité (`tests/fidelite/comparer-bundles.mjs`) : même programme que Psycho 304 ; les seules différences autorisées sont les 28 textes et noms listés dans `tests/fidelite/differences-attendues.json`.
-7. Tests d'interface dans Chromium : parcours complet (17), Supabase (24), synchronisation GitHub (18), hors ligne et mise à jour (15), et séparation sur un même site avec Psycho 304 (15) : données, caches, thème et fonctionnement hors ligne de Psycho 304 inchangés après installation, import, refus de fichiers et effacement complet de Civilisation romaine.
+7. Tests d'interface dans Chromium : parcours complet (17), Supabase (26), synchronisation GitHub (18), hors ligne et mise à jour (15), et séparation sur un même site avec Psycho 304 (15) : données, caches, thème et fonctionnement hors ligne de Psycho 304 inchangés après installation, import, refus de fichiers et effacement complet de Civilisation romaine.
 
 En parallèle, le travail `schema-sql` exécute le script Supabase deux fois de suite sur PostgreSQL 16 (il doit être ré-exécutable), puis les 14 tests du schéma : doublons ignorés, version la plus récente gagnante, modifications et suppressions interdites, isolation entre comptes, accès sans connexion refusé. La publication attend la réussite des deux travaux.
 
 ## Supabase
 
-Projet distinct de celui de Psycho 304 : organisation `broundy-civrom`, projet `civrom`. Procédure : `docs/SUPABASE.md`. Le code de synchronisation est inchangé ; l'adresse du projet et la clé publique se saisissent dans l'appli, sur chaque appareil, comme dans Psycho 304.
+Projet distinct de celui de Psycho 304 : organisation `broundy-civrom`, projet `civrom` (`https://ajytejvkeskqjteqpmzb.supabase.co`). Procédure : `docs/SUPABASE.md`.
+
+Le code de synchronisation est inchangé. L'adresse du projet et la clé publique (`sb_publishable_…`, jamais la clé secrète) sont fournies par `public/supabase-config.json`, mécanisme déjà prévu par le code de Psycho 304 mais non utilisé par son site : sur chaque appareil, seuls l'e-mail et le mot de passe sont demandés.
+
+Le test Supabase (`tests/ui/supabase-check.mjs`) passe par *Paramètres du serveur* pour utiliser son faux serveur, bloque toute adresse `*.supabase.co` réelle et vérifie qu'aucune requête n'a atteint le vrai projet (26 vérifications au lieu de 24).
+
+Contrôles effectués sur le vrai projet le 7 décembre 2026 (lecture seule, depuis le site publié) : inscriptions fermées (`disable_signup: true`) ; les quatre tables refusent tout accès sans connexion (401, permission refusée).
 
 ## Reste à adapter (lot « format des contenus »)
 

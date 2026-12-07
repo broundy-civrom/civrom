@@ -36,13 +36,13 @@ Sans Bun, n'importe quel serveur statique fonctionne : `python3 -m http.server 5
 bun run build          # construit dist/
 bun run dev            # reconstruit à chaque modification
 bun install --frozen-lockfile   # versions exactes de bun.lock (Bun 1.4.4)
-bun run test           # tests du noyau, des synchronisations et de la séparation (59 tests)
+bun run test           # tests du noyau, des synchronisations et de la séparation (60 tests)
 bun run typecheck      # vérification TypeScript du noyau
 bun run serve &
 node tests/ui/ui-check.mjs                  # parcours complet (17 vérifications)
 TEST_UPDATE=1 node tests/ui/offline-check.mjs  # hors ligne + mise à jour (15 vérifications)
 node tests/ui/sync-check.mjs                # sauvegarde GitHub, 2 appareils (18 vérifications)
-node tests/ui/supabase-check.mjs            # compte Supabase : migration, 2 appareils, hors ligne, sessions (24 vérifications)
+node tests/ui/supabase-check.mjs            # compte Supabase : migration, 2 appareils, hors ligne, sessions (26 vérifications)
 # Schéma SQL sur un PostgreSQL local : supabase/tests/ (stub Supabase + 14 tests RLS/déclencheurs)
 PSYCHO_DIST=<site publié de Psycho 304> node tests/ui/isolation-check.mjs   # séparation, même site (15 vérifications)
 node tests/fidelite/comparer-bundles.mjs <app.js de Psycho 304> dist/app.js  # fidélité à Psycho 304

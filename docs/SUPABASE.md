@@ -56,10 +56,12 @@ Le script peut être relancé sans risque : il ne supprime aucune donnée.
 
 Ces deux valeurs ne sont pas secrètes : la sécurité repose sur ton mot de passe et sur les règles créées à l'étape 3. L'adresse doit être **différente** de celle du projet de Psycho 304.
 
+Elles sont intégrées au site dans `public/supabase-config.json` (projet `ajytejvkeskqjteqpmzb`, organisation `broundy-civrom`) : sur chaque appareil, seuls l'e-mail et le mot de passe sont demandés. Le bouton *Paramètres du serveur* permet de les modifier si besoin.
+
 ## Étape 6 — Connecter le premier appareil
 
 1. Ouvrir Civilisation romaine (https://broundy-civrom.github.io/civrom/, ou l'icône installée).
-2. *Gestion des contenus* → **Compte et synchronisation** → adresse du projet, clé publique, e-mail, mot de passe → **Se connecter**.
+2. *Gestion des contenus* → **Compte et synchronisation** → e-mail et mot de passe → **Se connecter** (l'adresse du projet et la clé publique sont déjà renseignées).
 3. L'appli envoie tout ce qu'elle contient (modules importés, réponses, sessions, réglages) et affiche *Synchronisation terminée*.
 4. Contrôle dans Supabase (projet **civrom**) → **Table Editor** : `content_packs` contient une ligne par module importé ; `attempts` une ligne par réponse.
 

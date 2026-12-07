@@ -50,6 +50,13 @@ describe("noms propres à Civilisation romaine", () => {
     expect(m.scope).toBe("./");
   });
 
+  test("projet Supabase intégré : adresse et clé publique uniquement", () => {
+    const c = JSON.parse(read("public/supabase-config.json"));
+    expect(Object.keys(c).sort()).toEqual(["key", "url"]);
+    expect(c.url).toBe("https://ajytejvkeskqjteqpmzb.supabase.co");
+    expect(c.key.startsWith("sb_publishable_")).toBe(true); // jamais une clé secrète
+  });
+
   test("aucune référence à psycho304 dans le code de l'application", () => {
     const files = [...filesUnder("src"), ...filesUnder("public"), ...filesUnder("scripts")].filter((f) => !/\.png$/.test(f));
     const hits = files.filter((f) => /psycho ?304/i.test(read(f)));

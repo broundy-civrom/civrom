@@ -18,9 +18,14 @@ const check = (n, c, d = "") => { results.push({ n, ok: !!c }); console.log(`${c
 const fake = createFakeSupabase({ accessTtl: 3600, maxRows: 50 }); // pagination forcée
 const browser = await chromium.launch({ executablePath: process.env.CHROME ?? undefined });
 const errs = [];
+// Le site contient l'adresse du vrai projet (public/supabase-config.json) : le test ne doit jamais le contacter.
+let realProjectHits = 0;
+let bakedFormSeen = false;
 
 async function device(label, viewport) {
   const ctx = await browser.newContext({ viewport, serviceWorkers: "block" });
+  // Toute autre adresse Supabase est bloquée (route enregistrée en premier = consultée en dernier)
+  await ctx.route("https://*.supabase.co/**", (route) => { realProjectHits++; return route.abort(); });
   await ctx.route(SB_URL + "/**", async (route) => {
     const req = route.request();
     const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET,POST,OPTIONS" };
@@ -51,6 +56,10 @@ async function login(page, password = fake.users[0].password) {
   await page.goto(BASE + "#/contenus");
   await page.waitForSelector("#sb-email");
   await page.waitForTimeout(400);
+  if (!(await page.locator("#sb-url").count()) && (await page.getByRole("button", { name: "Paramètres du serveur" }).count())) {
+    bakedFormSeen = true; // adresse et clé intégrées : seuls l'e-mail et le mot de passe sont demandés
+    await page.getByRole("button", { name: "Paramètres du serveur" }).click(); // le test utilise son faux serveur
+  }
   if (await page.locator("#sb-url").count()) {
     await page.fill("#sb-url", SB_URL);
     await page.fill("#sb-key", fake.key);
@@ -187,6 +196,8 @@ check("déconnexion : données conservées sur l'appareil", (await answers(A2.pa
 check("en base : toutes les lignes appartiennent au compte", Object.values(fake.tables).every((t) => t.every((r) => r.user_id === fake.users[0].id)));
 
 await browser.close();
+check("adresse et clé du projet intégrées au site (seuls e-mail et mot de passe demandés)", bakedFormSeen);
+check("aucune requête vers le vrai projet Supabase pendant le test", realProjectHits === 0, `${realProjectHits} requête(s)`);
 check("aucune erreur JavaScript", errs.length === 0, errs.slice(0, 3).join(" | "));
 const failed = results.filter((r) => !r.ok).length;
 console.log(`\n${results.length - failed}/${results.length} vérifications Supabase réussies`);
