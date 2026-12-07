@@ -1,13 +1,17 @@
 # Civilisation romaine — Format d'import des contenus pédagogiques (v1.0.0)
 
-Ce document est destiné à **ChatGPT**, responsable de la production pédagogique. Il décrit le format exact des fichiers JSON que l'application Civilisation romaine sait importer.
+Ce document est destiné à **ChatGPT**, responsable de la production pédagogique de l'application **Civilisation romaine**. Il décrit le cours concerné, la méthode de travail et le format exact des fichiers JSON que l'application sait importer.
+
+**Cours** : *Civilisation romaine 1* — **LC01OP3T**, Université Toulouse Jean-Jaurès, SED, année 2026-2027.
+**Source principale** : le PDF officiel du cours. Des documents annexes pourront s'y ajouter.
+**Examen** : QCM de **20 questions en 30 minutes**.
 
 Fichiers fournis avec ce document :
 
 | Fichier | Rôle |
 |---|---|
 | `civrom-content.schema.json` | Schéma JSON (draft 2020-12). Fait foi en cas de doute. |
-| `exemple-paquet.json` | Exemple complet et valide. Tous les textes sont fictifs (`[EXEMPLE]`) et indiquent ce qu'il faut écrire. |
+| `exemple-paquet.json` | Exemple complet et valide. Tous les textes sont fictifs (`[EXEMPLE]`) et indiquent ce qu'il faut écrire ; ses identifiants de modules ne préjugent pas du découpage réel. |
 | `valider_paquet.py` | Validateur : `python3 valider_paquet.py paquet.json`. À exécuter avant chaque livraison. |
 
 ---
@@ -15,15 +19,21 @@ Fichiers fournis avec ce document :
 ## 1. Principes
 
 1. **Un fichier = un « paquet »** (`pack`). Toutes les sections sont facultatives : un paquet peut ne contenir que les questions d'un module.
-2. **Découpage recommandé** : un paquet « structure » (parties, modules, sources), puis **un paquet par module** contenant ses notions, son cours et ses questions (ex. `p1-m07`).
-3. **L'import fusionne par identifiant et ne supprime jamais rien.** Un élément absent d'un nouveau paquet reste dans l'application. Pour retirer un élément : le renvoyer avec `"review_status": "retired"`.
-4. **Les identifiants sont permanents.** Ne jamais réutiliser un identifiant pour un autre contenu, ne jamais renuméroter. La progression de l'étudiant est rattachée aux identifiants.
-5. **Toute modification d'une question ou d'un cours incrémente `version`** (et, pour une question, ajouter `revision_note`). Une version inférieure ou égale à celle déjà importée est ignorée (sauf contenu identique).
-6. **Seules les questions `"review_status": "validated"`** apparaissent dans les sessions normales.
-7. **Ne rien inventer** : chaque notion et chaque question cite une source universitaire précise (`source_id` + `location`). Si l'emplacement exact est inconnu, écrire `"location": "non localisé"` et laisser la notion en `"verification_status": "to_verify"`.
-8. Encodage UTF-8, guillemets droits `"` pour le JSON ; les guillemets français « » sont autorisés dans les textes.
+2. **L'import fusionne par identifiant et ne supprime jamais rien.** Un élément absent d'un nouveau paquet reste dans l'application. Pour retirer une question ou un cours : le renvoyer avec `"review_status": "retired"`.
+3. **Les identifiants sont permanents.** Ne jamais réutiliser un identifiant pour un autre contenu, ne jamais renuméroter. La progression de l'étudiant est rattachée aux identifiants.
+4. **Toute modification d'une question ou d'un cours incrémente `version`** (et, pour une question, ajouter `revision_note`). Une version inférieure ou égale à celle déjà importée est ignorée (sauf contenu identique).
+5. **Seules les questions `"review_status": "validated"`** apparaissent dans les sessions normales.
+6. **Ne rien inventer** : chaque notion et chaque question cite une localisation précise dans le cours (`source_id` + `location`). Si l'emplacement exact est inconnu, écrire `"location": "non localisé"` et laisser la notion en `"verification_status": "to_verify"`. Aucune date, aucun nom, aucune loi, aucun terme latin qui ne figure pas dans les sources.
+7. Encodage UTF-8, guillemets droits `"` pour le JSON ; les guillemets français « » sont autorisés dans les textes.
 
-## 2. Structure générale
+## 2. Méthode de travail (dans cet ordre)
+
+1. **Analyse du cours et découpage** : à partir du PDF, ChatGPT propose **un paquet `structure`** (voir section 4) contenant les sources, les cinq parties (inchangées) et **la liste complète des modules**. Dimitri valide ce découpage ; il est ensuite intégré à l'application. **À partir de là, les identifiants des modules sont définitifs.**
+2. **Production module par module** : un paquet par module (ex. `p2-m03`), contenant ses notions, son cours condensé et ses questions.
+3. **Contrôle** : chaque paquet passe `valider_paquet.py` (0 erreur), puis est vérifié par Claude (identifiants, références, justifications, affichage). Les remarques sont renvoyées à ChatGPT ; Claude ne modifie jamais le contenu.
+4. **Import** par Dimitri sur un appareil ; les autres appareils le reçoivent par synchronisation.
+
+## 3. Structure générale d'un fichier
 
 ```json
 {
@@ -39,86 +49,105 @@ Fichiers fournis avec ce document :
 }
 ```
 
-Aucun champ non prévu par le schéma n'est accepté (`additionalProperties: false`) : une faute de frappe dans un nom de champ provoque un refus.
+Aucun champ non prévu par le schéma n'est accepté (`additionalProperties: false`) : une faute de frappe dans un nom de champ provoque un refus. Le champ `format` doit valoir exactement `civrom-content` (un fichier `psycho304-content` est refusé).
 
-## 3. Conventions d'identifiants
+## 4. Architecture du cours et identifiants
+
+### Parties (fixées, déjà présentes dans l'application)
+
+| Partie | Titre |
+|---|---|
+| `P1` | Introduction et repères chronologiques |
+| `P2` | Les institutions romaines sous la République |
+| `P3` | La vie économique et les esclaves |
+| `P4` | La divination |
+| `P5` | Les spectacles |
+
+`P0` est réservé aux données de démonstration. Ne pas modifier les identifiants ni les titres des parties.
+
+### Modules (à proposer par ChatGPT dans le paquet `structure`)
+
+- Numérotation **globale** sur 2 chiffres, continue d'une partie à l'autre : `P1-M01`, `P1-M02`, `P2-M03`, `P2-M04`, … `P5-M14`, etc.
+- **Un module indépendant consacré aux repères chronologiques**, dans la partie `P1` (en plus de l'introduction). Les dates utiles restent aussi présentes dans les modules des chapitres (voir section 11).
+- Un module = un ensemble cohérent qui se révise en une séance (en général une sous-partie du PDF). Taille indicative : 8 à 25 notions.
+- Chaque module indique `source_ids` (au minimum `LC01-COURS`) et `description` (une phrase de périmètre, avec les pages du PDF).
+- `status` : `planned` dans le paquet `structure` ; le paquet du module le passe en `active` (voir section 7).
+- Un module oublié pourra être ajouté plus tard avec le numéro suivant disponible ; ne jamais renuméroter.
+
+### Conventions d'identifiants
 
 | Élément | Motif | Exemples |
 |---|---|---|
-| Partie | `P<n>` | `P1`, `P2` (`P0` réservé à la démo technique) |
-| Module | `P<n>-M<nn>` (numéro **global** sur 2 chiffres) | `P1-M01` … `P1-M07`, `P2-M08` … `P2-M14` |
-| Notion | `<module>-C<nnn>` | `P1-M07-C014` |
-| Question | `<module>-Q<nnn>` (ou 4 chiffres) | `P1-M07-Q001` |
-| Cours | `<module>-COURS` | `P1-M07-COURS` |
-| Sous-partie de cours | `<module>-S<nn>` | `P1-M07-S03` |
-| Source | majuscules, chiffres, tirets | `P1-CM5`, `P1-TD3`, `P2-TD5`, `ART-FREUD-1915`, `LIV-AUTEUR-2010` |
-| Paquet | minuscules, chiffres, tirets | `structure`, `p1-m07`, `p2-m11-questions-lot2` |
+| Partie | `P<n>` | `P1` … `P5` |
+| Module | `P<n>-M<nn>` (numéro **global** sur 2 chiffres) | `P1-M02`, `P2-M03` |
+| Notion | `<module>-C<nnn>` | `P2-M03-C014` |
+| Question | `<module>-Q<nnn>` (ou 4 chiffres) | `P2-M03-Q001` |
+| Cours | `<module>-COURS` | `P2-M03-COURS` |
+| Sous-partie de cours | `<module>-S<nn>` | `P2-M03-S02` |
+| Groupe de reformulations | `<module>-V<nnn>` | `P2-M03-V001` |
+| Source | majuscules, chiffres, tirets | `LC01-COURS`, `LC01-DOC-01` |
+| Paquet | minuscules, chiffres, tirets | `structure`, `p2-m03`, `p2-m03-questions-lot2` |
 
 Le préfixe d'une notion, d'une question, d'un cours ou d'une sous-partie **doit** correspondre à son `module_id`.
 
-Architecture actuelle (provisoire, extensible sans modifier l'application) :
-
-| Partie | Modules |
-|---|---|
-| `P1` Psychologie clinique et psychopathologie psychanalytique | `P1-M01` Histoire et fondements de la psychologie clinique · `P1-M02` Métapsychologie freudienne · `P1-M03` Clinique psychanalytique du symptôme · `P1-M04` Traumatisme et causalité psychique · `P1-M05` Psychopathologie et structures de personnalité · `P1-M06` Névroses et formes pathologiques · `P1-M07` Psychoses et formes pathologiques |
-| `P2` Psychopathologie multidimensionnelle | `P2-M08` Modèles explicatifs de la psychopathologie · `P2-M09` Modèle biopsychosocial · `P2-M10` Facteurs de risque, de protection et vulnérabilité-stress · `P2-M11` Méthodes d'évaluation clinique, entretiens, tests et anamnèse · `P2-M12` Diagnostic et annonce diagnostique · `P2-M13` Psychoéducation · `P2-M14` Psychopathologie développementale |
-
-Un nouveau module s'ajoute simplement avec un nouvel identifiant (ex. `P2-M15`).
-
-## 4. `pack` — métadonnées de version (obligatoire)
+## 5. `pack` — métadonnées de version (obligatoire)
 
 | Champ | Obligatoire | Description |
 |---|---|---|
-| `id` | oui | Identifiant stable du paquet. |
+| `id` | oui | Identifiant stable du paquet (`structure`, `p2-m03`…). |
 | `title` | oui | Titre lisible. |
-| `version` | oui | Entier ≥ 1, incrémenté à chaque nouvelle livraison du même paquet. |
+| `version` | oui | Entier ≥ 1, incrémenté à chaque nouvelle livraison du même paquet. Le paquet `structure` est déjà en version 1 dans l'application : **la proposition de découpage sera la version 2**. |
 | `kind` | oui | `content` (vrais contenus) · `demo` (données fictives, identifiants `P0` uniquement) · `example` (illustration du format, **refusé à l'import**). |
-| `generated_at` | oui | Date ISO, ex. `2026-11-26`. |
+| `generated_at` | oui | Date ISO, ex. `2026-12-07`. |
 | `generator` | non | Ex. `ChatGPT`. |
 | `description` | non | Périmètre du paquet. |
 | `changelog` | non | Liste `{version, date, changes}`. |
 
-## 5. `sources` — documents universitaires
+## 6. `sources` — documents du cours
 
 | Champ | Obligatoire | Description |
 |---|---|---|
-| `id` | oui | Voir conventions. |
-| `kind` | oui | `CM`, `TD`, `article`, `book`, `other`. |
+| `id` | oui | `LC01-COURS` pour le PDF officiel ; `LC01-DOC-01`, `LC01-DOC-02`… pour d'éventuels documents annexes. |
+| `kind` | oui | `CM` pour le PDF officiel du cours ; `TD`, `article`, `book` ou `other` pour les annexes. |
 | `title` | oui | Intitulé exact du document. |
-| `integration_status` | oui | `integrated` (entièrement exploité), `partial` (en cours), `pending` (disponible, non traité), `unavailable` (pas encore fourni, ex. TD 5 de la partie 2). |
-| `part_id`, `number` | non | Ex. `P1`, `5`. |
+| `integration_status` | oui | `integrated` (entièrement exploité), `partial` (en cours), `pending` (disponible, non traité), `unavailable` (pas encore fourni). |
+| `part_id`, `number` | non | Pour un document annexe rattaché à une partie. |
 | `authors`, `year`, `file_name`, `url` | non | Pour retrouver le document. |
-| `location_unit` | non | `diapositive`, `page`, `paragraphe`, `autre`. |
-| `notes` | non | Ex. « pages 7 à 10 restant à traiter ». |
+| `location_unit` | non | `page` pour le PDF (localisations du type `p. 12` ou `p. 12-14`). |
+| `notes` | non | Ex. « chapitres 2 à 4 restant à traiter ». |
 
-Les sources `pending`, `partial` et `unavailable` alimentent la liste « contenus universitaires restant à intégrer ».
+Les sources `pending`, `partial` et `unavailable` alimentent la liste « contenus restant à intégrer ». Les sources sont déclarées dans le paquet `structure` ; un paquet de module ne les répète que pour faire évoluer `integration_status` (en recopiant le reste à l'identique).
 
-## 6. `parts` et `modules`
+## 7. `parts` et `modules`
 
-`parts` : `id`, `title`, `order` (obligatoires), `description`.
+`parts` : `id`, `title`, `order` (obligatoires), `description`. Déjà présentes dans l'application : ne pas les renvoyer, sauf à l'identique.
 
-`modules` : `id`, `part_id`, `number` (= numéro dans l'identifiant), `title` (obligatoires), `description`, `source_ids` (CM/TD rattachés), `status` (`active` ou `planned`).
+`modules` : `id`, `part_id`, `number` (= numéro dans l'identifiant), `title` (obligatoires), `description`, `source_ids`, `status` (`active` ou `planned`).
 
-## 7. `concepts` — registre des notions (contrôle de couverture)
+Les parties, modules et sources n'ont pas de numéro de version : **la dernière définition importée remplace la précédente**. Un paquet de module peut donc reprendre son entrée `modules` pour la passer en `"status": "active"`, **en la recopiant à l'identique depuis le paquet `structure`** et en ne changeant que `status`.
 
-C'est le **registre indépendant des notions du programme**. Chaque connaissance évaluable doit y figurer, **y compris celles qui paraissent secondaires**.
+## 8. `concepts` — registre des notions (contrôle de couverture)
+
+C'est le **registre indépendant des notions du programme**. Chaque connaissance évaluable doit y figurer, **y compris celles qui paraissent secondaires** : institutions, magistratures, assemblées, lois, personnages, dates, termes latins, pratiques, lieux, catégories sociales, notions économiques, rites et techniques divinatoires, types de spectacles…
 
 | Champ | Obligatoire | Description |
 |---|---|---|
-| `id`, `module_id`, `title` | oui | |
-| `sources` | oui | Au moins une référence `{source_id, location}` (document + diapositive/page). |
+| `id`, `module_id`, `title` | oui | Pour un terme latin : `*terme latin* — traduction` ; pour une loi : `*lex …* (année)` ; pour un personnage : nom usuel ; pour un événement : `année — événement`. |
+| `sources` | oui | Au moins une référence `{source_id, location}` (document + page). |
 | `assessment` | oui | `evaluated`, `not_evaluated`, `to_confirm`. **Dans le doute : `to_confirm`**, jamais `not_evaluated`. |
 | `verification_status` | oui | `verified`, `to_verify`, `disputed` (exactitude et localisation contrôlées contre la source). |
 | `summary` | recommandé | Définition courte (1 à 3 phrases), affichée dans les corrections et le carnet d'erreurs. |
 | `importance` | non | `core`, `standard`, `detail` (sert à l'affichage, n'exclut rien). |
-| `authors`, `keywords` | non | |
-| `confusable_with` | recommandé | Notions souvent confondues avec celle-ci (alimente le mode erreurs). |
+| `authors`, `keywords` | non | `authors` : auteurs antiques ou historiens cités par le cours à propos de la notion. |
+| `confusable_with` | recommandé | Notions souvent confondues avec celle-ci (alimente le mode erreurs) : magistratures voisines, assemblées, lois proches, dates rapprochées, termes latins proches. |
 | `prerequisites` | non | Notions à connaître d'abord. |
 | `version`, `notes` | non | |
 
+Une notion ne peut citer (`confusable_with`, `prerequisites`) que des notions présentes dans le même paquet ou déjà importées.
+
 L'application calcule elle-même : présence d'une explication (une sous-partie de cours cite la notion), nombre de questions associées, notions sans question.
 
-## 8. `courses` — cours condensés
+## 9. `courses` — cours condensés
 
 Un seul cours par module (`<module>-COURS`), découpé en sous-parties.
 
@@ -126,35 +155,35 @@ Un seul cours par module (`<module>-COURS`), découpé en sous-parties.
 |---|---|---|
 | `id`, `module_id`, `title` | oui | |
 | `review_status`, `version` | oui | Comme pour les questions. |
-| `introduction` | non | |
+| `introduction` | non | Situer le module dans le chapitre et dans la chronologie. |
 | `sections` | oui | Liste de sous-parties. |
 
 Sous-partie (`section`) : `id`, `title`, `concept_ids` (notions expliquées — **c'est ce lien qui permet de renvoyer l'étudiant au bon passage après une erreur**), `sources` (facultatif), `blocks`.
 
 ### Types de blocs
 
-| `type` | Champs | Usage |
+| `type` | Champs | Usage dans ce cours |
 |---|---|---|
-| `text` | `text` | Paragraphe. Mise en forme autorisée : `**gras**`, `*italique*`, lignes commençant par `- ` (liste) ou `1. ` (liste numérotée), sauts de ligne `\n`. |
-| `key_point` | `text` | Concept essentiel, mis en évidence. |
-| `definition` | `term`, `definition`, `concept_id`?, `author`?, `source`? | Définition consultable (index des définitions). |
-| `table` | `columns` (≥ 2), `rows` (chaque ligne a autant de cellules que de colonnes), `title`?, `caption`? | Tableau comparatif. |
-| `diagram` | `kind: "flow"` + `steps: [{label, detail?}]` (≥ 2) | Schéma en étapes successives. |
-| `diagram` | `kind: "tree"` + `root: {label, detail?, children: [...]}` | Classification hiérarchique. |
-| `author` | `name`, `contribution`, `dates`?, `key_works: [{title, year?}]`?, `concept_ids`? | Fiche auteur (index des auteurs). |
-| `example` | `text`, `title`? | Illustration, cas clinique. |
+| `text` | `text` | Paragraphe. Mise en forme autorisée : `**gras**`, `*italique*` (termes latins), lignes commençant par `- ` (liste) ou `1. ` (liste numérotée), sauts de ligne `\n`. |
+| `key_point` | `text` | Point essentiel à retenir pour le QCM. |
+| `definition` | `term`, `definition`, `concept_id`?, `author`?, `source`? | Vocabulaire latin et définitions (index des définitions). `term` : terme latin en italique ; `definition` : traduction puis définition. |
+| `table` | `columns` (≥ 2), `rows` (chaque ligne a autant de cellules que de colonnes), `title`?, `caption`? | Comparaisons : magistratures (fonctions, nombre, durée, pouvoirs), assemblées, catégories de personnes, types de spectacles… |
+| `diagram` | `kind: "flow"` + `steps: [{label, detail?}]` (≥ 2) | Successions : *cursus honorum*, déroulement d'une procédure ou d'un rite, frise chronologique courte. |
+| `diagram` | `kind: "tree"` + `root: {label, detail?, children: [...]}` | Classifications : formes de divination, statuts juridiques, catégories de jeux. |
+| `author` | `name`, `contribution`, `dates`?, `key_works: [{title, year?}]`?, `concept_ids`? | **Fiche personnage** (homme politique, magistrat, réformateur) ou **auteur antique** cité (index des personnages). `dates` en toutes lettres, ex. « v. 234-149 av. J.-C. ». |
+| `example` | `text`, `title`? | Document : extrait de texte ancien, inscription, cas concret, avec sa référence. |
 | `pitfall` | `text`, `concept_ids`? | Piège fréquent / confusion à éviter. |
 
-## 9. `questions`
+## 10. `questions`
 
 | Champ | Obligatoire | Description |
 |---|---|---|
 | `id`, `module_id` | oui | |
 | `concept_ids` | oui | ≥ 1 notion ; **la première est la notion principale** (suivi de maîtrise). |
 | `type` | oui | Format de réponse : `single_choice`, `multiple_choice`, `true_false`. |
-| `category` | oui | Nature : `knowledge`, `definition`, `distinction`, `author_date`, `application`, `clinical_vignette`. |
+| `category` | oui | Nature (voir le tableau ci-dessous). |
 | `difficulty` | oui | `basic`, `intermediate`, `advanced`. |
-| `vignette` | si `clinical_vignette` | Texte de la situation clinique. |
+| `vignette` | si `clinical_vignette` | Texte du document à étudier (voir ci-dessous). |
 | `question` | oui | Énoncé. |
 | `options` | oui | `{id, text, confusion_concept_id?}`. Identifiants `a` à `h` dans l'ordre ; pour `true_false`, exactement `vrai` et `faux`. |
 | `correct_option_ids` | oui | `single_choice` : exactement 1 · `multiple_choice` : 1 ou plus · `true_false` : `["vrai"]` ou `["faux"]`. |
@@ -163,24 +192,51 @@ Sous-partie (`section`) : `id`, `title`, `concept_ids` (notions expliquées — 
 | `option_explanations` | oui | **Une justification pour chaque proposition**, justes comprises (clés = identifiants des propositions). |
 | `sources` | oui | ≥ 1 `{source_id, location}` précis. |
 | `course_section_ids` | non | Sous-parties à relire en cas d'erreur (sinon déduites des notions). |
-| `variant_group` | recommandé | Même valeur pour les reformulations d'une même question (ex. `P1-M07-V001`). L'application ne les pose pas dans la même session et exige des réussites sur des formulations différentes. |
+| `variant_group` | recommandé | Même valeur pour les reformulations d'une même question (ex. `P2-M03-V001`). L'application ne les pose pas dans la même session et exige des réussites sur des formulations différentes. |
 | `tags` | non | |
 | `review_status` | oui | `draft`, `to_review`, `validated`, `needs_revision`, `retired`. |
 | `version` | oui | Entier ≥ 1. |
 | `revision_note` | si `version` > 1 | Ce qui a changé. |
 
+### Catégories (`category`) pour ce cours
+
+Les valeurs sont celles du format ; l'application affiche les intitulés de la colonne du milieu.
+
+| Valeur | Intitulé affiché | Usage |
+|---|---|---|
+| `knowledge` | Connaissance | Fait du cours : rôle d'une institution, composition, fonctionnement, chiffres. |
+| `definition` | Définition | **Vocabulaire latin** (sens d'un terme, terme correspondant à une définition) et notions définies par le cours. |
+| `distinction` | Distinction | Notions voisines à ne pas confondre : magistratures, assemblées, lois, statuts, formes de divination, types de spectacles. |
+| `author_date` | Personnages et dates | **Dates, lois datées, personnages**, ordre chronologique, auteur antique d'un texte. |
+| `application` | Application | Appliquer une règle du cours à une situation (conditions d'accès à une charge, compétence d'une assemblée, procédure, statut d'une personne). |
+| `clinical_vignette` | Étude de document | Question à partir d'un **document** : extrait de texte ancien (en traduction), inscription, description d'une image ou d'un objet cité par le cours. Le champ `vignette` contient le document **suivi de sa référence** (auteur, œuvre, livre, paragraphe) ; il est obligatoire pour cette catégorie. N'utiliser que des documents présents dans les sources. |
+
+Le format ne connaît pas de question « à remettre dans l'ordre » : pour la chronologie, poser une question `single_choice` dont chaque proposition est un ordre complet (« A → B → C »), ou demander quel événement est le plus ancien ou le plus récent.
+
 ### `confusion_concept_id`
 
-Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'il la choisit (ex. choisir la définition de B quand on demande A). Jamais sur une bonne réponse. C'est ce qui permet au carnet d'erreurs d'identifier les confusions conceptuelles.
+Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'il la choisit (ex. choisir les attributions du préteur quand on demande celles du consul). Jamais sur une bonne réponse. C'est ce qui permet au carnet d'erreurs d'identifier les confusions.
 
 ### Règles de qualité attendues
 
-- Proposer **plusieurs questions par notion**, avec des formulations et des catégories différentes (définition, distinction, application, vignette), regroupées par `variant_group` lorsqu'il s'agit de reformulations directes.
-- Distracteurs plausibles, de longueur comparable à la bonne réponse, sans indice grammatical.
+- Proposer **plusieurs questions par notion**, avec des formulations et des catégories différentes (définition, distinction, date, application, document), regroupées par `variant_group` lorsqu'il s'agit de reformulations directes.
+- Distracteurs plausibles, **tirés du cours** (autres magistratures, autres dates du même siècle, autres lois, autres termes latins du chapitre), de longueur comparable à la bonne réponse, sans indice grammatical.
+- Questions **difficiles et discriminantes** mais lisibles en moins d'une minute : l'examen compte 20 questions en 30 minutes.
+- Couvrir **toutes** les informations importantes du cours, en évitant les répétitions inutiles (une même information n'est reposée que sous un angle réellement différent).
 - Éviter « toutes les propositions sont justes » sauf nécessité (et alors `shuffle_options: false`).
 - Les questions dont la notion n'est pas `verified` restent en `to_review`.
 
-## 10. Comportement de l'application à l'import
+## 11. Conventions propres à la civilisation romaine
+
+- **Termes latins** en *italique* (`*imperium*`), dans la graphie du cours ; à la première occurrence d'un module, ajouter la traduction : *imperium* (« pouvoir de commandement »). Pas de macrons sauf si le cours en utilise.
+- **Dates** : « 509 av. J.-C. », « IIIe siècle av. J.-C. », « 133-121 av. J.-C. » ; « apr. J.-C. » si nécessaire. Toujours préciser av./apr. J.-C. Respecter strictement les dates du cours, y compris lorsqu'elles sont présentées comme traditionnelles ou approximatives (le dire alors dans le texte : « date traditionnelle », « vers »).
+- **Lois** : *lex* + nom au génitif ou adjectif, en italique, suivi de l'année : *lex Hortensia* (287 av. J.-C.), si c'est la forme du cours.
+- **Personnages** : nom usuel français du cours (ex. « Tiberius Gracchus »), avec le *praenomen*, le *nomen* et le *cognomen* uniquement si le cours les donne.
+- **Institutions** : employer les termes du cours (consul, préteur, censeur, édile, questeur, tribun de la plèbe, Sénat, comices…) et leurs équivalents latins s'il les donne.
+- **Chronologie** : le module « Repères chronologiques » regroupe les dates structurantes (une notion par événement ou par période). Dans les modules des chapitres, une date est traitée dans son contexte (cause, conséquence, institution concernée) ; les questions de pure date ou d'ordre chronologique vont dans le module chronologique, pour éviter les doublons.
+- **Documents antiques** : citer la traduction donnée par le cours, avec la référence telle qu'elle y figure.
+
+## 12. Comportement de l'application à l'import
 
 | Situation | Résultat |
 |---|---|
@@ -190,18 +246,26 @@ Sur une **proposition incorrecte**, indique la notion que l'étudiant confond s'
 | Identifiant existant, même `version`, contenu identique | Ignoré silencieusement. |
 | Identifiant existant, même `version`, contenu différent | Refusé (avertissement : incrémenter `version`). |
 | Identifiant existant, `version` inférieure | Ignoré (avertissement). |
+| Élément sans `version` (partie, module, source, notion sans version), contenu différent | Remplacé par la nouvelle définition. |
 | Référence vers un élément ni dans le paquet ni dans l'application | Erreur (notion, module, partie) ou avertissement (source, sous-partie). |
+| `format` différent de `civrom-content` | Refusé. |
 | `pack.kind = "example"` | Refusé. |
 
-## 11. Liste de contrôle avant livraison
+## 13. Liste de contrôle avant livraison
 
-1. `python3 valider_paquet.py paquet.json` → **0 erreur**.
-2. Chaque notion du document source figure dans `concepts`, avec sa localisation.
+1. `python3 valider_paquet.py paquet.json` → **0 erreur** (pour un paquet de module, l'importer avec le paquet `structure` : `python3 valider_paquet.py structure.json p2-m03.json`).
+2. Chaque notion du passage du PDF couvert figure dans `concepts`, avec sa page.
 3. Chaque notion `evaluated` ou `to_confirm` a au moins une question (idéalement 3 ou plus).
 4. Chaque question a une justification pour chaque proposition et au moins une source précise.
 5. Toute question modifiée a une `version` incrémentée et une `revision_note`.
 6. `pack.version` incrémenté si le paquet a déjà été livré.
 
-## 12. Consigne type à transmettre à ChatGPT
+## 14. Consignes types à transmettre à ChatGPT
 
-> Tu produis les contenus pédagogiques de l'application Civilisation romaine au format décrit dans `FORMAT_CONTENUS.md` et `civrom-content.schema.json` (format 1.0.0). Pour le document universitaire que je te fournis, produis un paquet JSON `kind: "content"` pour le module indiqué contenant : (1) le registre exhaustif des notions avec leur localisation exacte, (2) le cours condensé découpé en sous-parties reliées aux notions, (3) les questions. N'invente aucune information absente des sources ; signale les incertitudes avec `to_confirm` / `to_verify`. Exécute `valider_paquet.py` sur ton fichier et corrige toutes les erreurs avant de me le livrer.
+### Étape 1 — Découpage du cours
+
+> Tu produis les contenus pédagogiques de l'application Civilisation romaine (cours LC01OP3T) au format décrit dans `FORMAT_CONTENUS.md` et `civrom-content.schema.json` (format `civrom-content` 1.0.0). À partir du PDF officiel que je te fournis, produis **uniquement le paquet `structure`, version 2** (`kind: "content"`) : la source `LC01-COURS` (intitulé exact, `location_unit: "page"`), les cinq parties à l'identique, et la **liste complète des modules** (numérotation globale, un module consacré aux repères chronologiques dans `P1`, `status: "planned"`, `description` avec les pages couvertes). Ne produis encore ni notion, ni cours, ni question. Joins un tableau récapitulatif « module → pages du PDF → principaux contenus ». Exécute `valider_paquet.py` et corrige toutes les erreurs avant de me le livrer.
+
+### Étape 2 — Un module (après validation du découpage)
+
+> À partir du PDF officiel et du paquet `structure` validé, produis le paquet `kind: "content"` du module **<identifiant>** (`pack.id` en minuscules, ex. `p2-m03`) contenant : (1) l'entrée `modules` du module recopiée à l'identique avec `status: "active"`, (2) le registre exhaustif des notions avec leur page exacte, (3) le cours condensé découpé en sous-parties reliées aux notions, (4) les questions, difficiles et variées, couvrant toutes les notions évaluables. N'invente aucune information absente du PDF ; signale les incertitudes avec `to_confirm` / `to_verify`. Exécute `python3 valider_paquet.py structure.json <paquet>.json` et corrige toutes les erreurs avant de me le livrer.

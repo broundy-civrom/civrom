@@ -7,171 +7,301 @@
     "title": "[EXEMPLE] Illustration du format — contenus fictifs",
     "version": 1,
     "kind": "example",
-    "generated_at": "2026-11-26",
+    "generated_at": "2026-12-07",
     "generator": "Claude (exemple de format)",
-    "description": "Fichier d'illustration du format uniquement. Tous les textes sont fictifs et indiquent ce qu'il faut y écrire. Les vrais paquets utilisent \"kind\": \"content\".",
+    "description": "Fichier d'illustration du format uniquement (cours LC01OP3T). Tous les textes sont fictifs et indiquent ce qu'il faut y écrire ; les identifiants de modules ne préjugent pas du découpage réel. Les vrais paquets utilisent \"kind\": \"content\".",
     "changelog": [
-      { "version": 1, "date": "2026-11-26", "changes": "Création de l'exemple." }
+      {
+        "version": 1,
+        "date": "2026-12-07",
+        "changes": "Création de l'exemple pour Civilisation romaine."
+      }
     ]
   },
   "sources": [
     {
-      "id": "P1-CM5",
+      "id": "LC01-COURS",
       "kind": "CM",
-      "part_id": "P1",
-      "number": 5,
-      "title": "[EXEMPLE] Intitulé exact du CM 5 tel qu'il figure sur le document",
-      "authors": ["[EXEMPLE] Nom de l'enseignant"],
-      "file_name": "[EXEMPLE] nom-du-fichier-cm5.pdf",
-      "location_unit": "diapositive",
-      "integration_status": "integrated"
-    },
-    {
-      "id": "P1-TD2",
-      "kind": "TD",
-      "part_id": "P1",
-      "number": 2,
-      "title": "[EXEMPLE] Intitulé du TD 2",
+      "title": "[EXEMPLE] Intitulé exact du PDF officiel, tel qu'il figure sur la première page",
+      "authors": [
+        "[EXEMPLE] Nom de l'enseignant ou de l'équipe pédagogique"
+      ],
+      "year": 2026,
+      "file_name": "[EXEMPLE] nom-du-fichier.pdf",
       "location_unit": "page",
       "integration_status": "partial",
-      "notes": "[EXEMPLE] Pages 1 à 6 traitées, pages 7 à 10 restantes."
+      "notes": "[EXEMPLE] Introduction et chapitre 1 traités ; chapitres 2 à 4 restants."
     },
     {
-      "id": "ART-AUTEUR-1915",
-      "kind": "article",
-      "title": "[EXEMPLE] Titre d'un article cité dans le cours",
-      "authors": ["[EXEMPLE] Auteur"],
-      "year": 1915,
-      "location_unit": "page",
-      "integration_status": "integrated"
-    },
-    {
-      "id": "P2-TD5",
-      "kind": "TD",
+      "id": "LC01-DOC-01",
+      "kind": "other",
       "part_id": "P2",
-      "number": 5,
-      "title": "TD 5 — partie 2 (pas encore disponible)",
-      "integration_status": "unavailable"
+      "number": 1,
+      "title": "[EXEMPLE] Document annexe éventuel (texte ancien, carte, TD)",
+      "location_unit": "page",
+      "integration_status": "pending",
+      "notes": "[EXEMPLE] Document disponible, pas encore exploité."
     }
   ],
   "parts": [
-    { "id": "P1", "title": "Psychologie clinique et psychopathologie psychanalytique", "order": 1 },
-    { "id": "P2", "title": "Psychopathologie multidimensionnelle", "order": 2 }
+    {
+      "id": "P1",
+      "title": "Introduction et repères chronologiques",
+      "order": 1
+    },
+    {
+      "id": "P2",
+      "title": "Les institutions romaines sous la République",
+      "order": 2
+    }
   ],
   "modules": [
     {
-      "id": "P1-M07",
+      "id": "P1-M02",
       "part_id": "P1",
-      "number": 7,
-      "title": "Psychoses et formes pathologiques",
+      "number": 2,
+      "title": "[EXEMPLE] Repères chronologiques",
       "description": "[EXEMPLE] Une phrase décrivant le périmètre du module.",
-      "source_ids": ["P1-CM5", "P1-TD2"],
+      "source_ids": [
+        "LC01-COURS"
+      ],
       "status": "active"
     },
     {
-      "id": "P2-M08",
+      "id": "P2-M03",
       "part_id": "P2",
-      "number": 8,
-      "title": "Modèles explicatifs de la psychopathologie",
+      "number": 3,
+      "title": "[EXEMPLE] Titre d'un module du chapitre 1",
+      "description": "[EXEMPLE] Une phrase décrivant le périmètre du module.",
+      "source_ids": [
+        "LC01-COURS",
+        "LC01-DOC-01"
+      ],
+      "status": "active"
+    },
+    {
+      "id": "P2-M04",
+      "part_id": "P2",
+      "number": 4,
+      "title": "[EXEMPLE] Module prévu, pas encore produit",
       "status": "planned"
     }
   ],
   "concepts": [
     {
-      "id": "P1-M07-C001",
-      "module_id": "P1-M07",
-      "title": "[EXEMPLE] Notion A",
-      "summary": "[EXEMPLE] Définition courte de la notion A, en 1 à 3 phrases, fidèle au cours.",
-      "sources": [{ "source_id": "P1-CM5", "location": "Diapositives 12-13" }],
+      "id": "P1-M02-C001",
+      "module_id": "P1-M02",
+      "title": "[EXEMPLE] Événement daté (année av. J.-C. et événement)",
+      "summary": "[EXEMPLE] En 1 à 3 phrases : ce qui s'est passé, à quelle date, et pourquoi c'est un repère du cours.",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 5"
+        }
+      ],
       "assessment": "evaluated",
       "importance": "core",
       "verification_status": "verified",
-      "authors": ["[EXEMPLE] Auteur"],
-      "keywords": ["[EXEMPLE] mot-clé"],
-      "confusable_with": ["P1-M07-C002"]
+      "keywords": [
+        "[EXEMPLE] date",
+        "[EXEMPLE] période"
+      ],
+      "confusable_with": [
+        "P1-M02-C002"
+      ]
     },
     {
-      "id": "P1-M07-C002",
-      "module_id": "P1-M07",
-      "title": "[EXEMPLE] Notion B (souvent confondue avec A)",
-      "summary": "[EXEMPLE] Définition courte de la notion B.",
-      "sources": [{ "source_id": "P1-CM5", "location": "Diapositive 14" }],
+      "id": "P1-M02-C002",
+      "module_id": "P1-M02",
+      "title": "[EXEMPLE] Autre événement daté, souvent confondu avec le premier",
+      "summary": "[EXEMPLE] Définition courte.",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 6"
+        }
+      ],
       "assessment": "evaluated",
       "importance": "standard",
       "verification_status": "verified",
-      "confusable_with": ["P1-M07-C001"]
+      "confusable_with": [
+        "P1-M02-C001"
+      ]
     },
     {
-      "id": "P1-M07-C003",
-      "module_id": "P1-M07",
-      "title": "[EXEMPLE] Notion C (évaluation à confirmer)",
-      "sources": [{ "source_id": "P1-TD2", "location": "p. 4" }],
+      "id": "P2-M03-C001",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Terme latin A (*terminus*) — traduction",
+      "summary": "[EXEMPLE] Définition courte du terme latin A, fidèle au cours.",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 12"
+        }
+      ],
+      "assessment": "evaluated",
+      "importance": "core",
+      "verification_status": "verified",
+      "keywords": [
+        "[EXEMPLE] vocabulaire latin"
+      ],
+      "confusable_with": [
+        "P2-M03-C002"
+      ],
+      "prerequisites": [
+        "P1-M02-C001"
+      ]
+    },
+    {
+      "id": "P2-M03-C002",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Institution B (souvent confondue avec A)",
+      "summary": "[EXEMPLE] Définition courte de B.",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 13"
+        }
+      ],
+      "assessment": "evaluated",
+      "importance": "standard",
+      "verification_status": "verified",
+      "confusable_with": [
+        "P2-M03-C001"
+      ]
+    },
+    {
+      "id": "P2-M03-C003",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Loi C (*lex …*, année)",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "non localisé"
+        }
+      ],
       "assessment": "to_confirm",
       "importance": "detail",
       "verification_status": "to_verify",
-      "notes": "[EXEMPLE] Mentionnée oralement en TD ; vérifier si elle figure au programme."
+      "notes": "[EXEMPLE] Citée une seule fois en note ; vérifier la page et l'année dans le PDF."
+    },
+    {
+      "id": "P2-M03-C004",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Personnage D (nom latin usuel)",
+      "summary": "[EXEMPLE] Qui il est, son rôle dans le chapitre, la date ou la période associée.",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 14"
+        }
+      ],
+      "assessment": "evaluated",
+      "importance": "standard",
+      "verification_status": "verified"
     }
   ],
   "courses": [
     {
-      "id": "P1-M07-COURS",
-      "module_id": "P1-M07",
-      "title": "Psychoses et formes pathologiques — cours condensé",
-      "introduction": "[EXEMPLE] Deux ou trois phrases situant le module.",
+      "id": "P2-M03-COURS",
+      "module_id": "P2-M03",
+      "title": "[EXEMPLE] Titre du module — cours condensé",
+      "introduction": "[EXEMPLE] Deux ou trois phrases situant le module dans le chapitre et dans la chronologie.",
       "review_status": "validated",
       "version": 1,
       "sections": [
         {
-          "id": "P1-M07-S01",
-          "title": "[EXEMPLE] Sous-partie 1 — Notions A et B",
-          "concept_ids": ["P1-M07-C001", "P1-M07-C002"],
-          "sources": [{ "source_id": "P1-CM5", "location": "Diapositives 12-14" }],
+          "id": "P2-M03-S01",
+          "title": "[EXEMPLE] Sous-partie 1 — Terme A et institution B",
+          "concept_ids": [
+            "P2-M03-C001",
+            "P2-M03-C002"
+          ],
+          "sources": [
+            {
+              "source_id": "LC01-COURS",
+              "location": "p. 12-13"
+            }
+          ],
           "blocks": [
             {
               "type": "text",
-              "text": "[EXEMPLE] Paragraphe de cours. Le texte accepte un **gras**, un *italique* et des listes :\n- premier élément ;\n- second élément."
+              "text": "[EXEMPLE] Paragraphe de cours. Termes latins en *italique* ; **gras** pour l'essentiel ; listes :\n- premier élément ;\n- second élément."
             },
             {
               "type": "key_point",
-              "text": "[EXEMPLE] Concept essentiel à retenir absolument pour le QCM."
+              "text": "[EXEMPLE] Point essentiel à retenir absolument pour le QCM."
             },
             {
               "type": "definition",
-              "term": "[EXEMPLE] Notion A",
-              "definition": "[EXEMPLE] Définition complète de la notion A.",
-              "concept_id": "P1-M07-C001",
-              "author": "[EXEMPLE] Auteur",
-              "source": { "source_id": "P1-CM5", "location": "Diapositive 12" }
+              "term": "[EXEMPLE] *terminus* (terme latin A)",
+              "definition": "[EXEMPLE] Traduction, puis définition complète tirée du cours.",
+              "concept_id": "P2-M03-C001",
+              "source": {
+                "source_id": "LC01-COURS",
+                "location": "p. 12"
+              }
             },
             {
               "type": "table",
               "title": "[EXEMPLE] Distinguer A et B",
-              "columns": ["Critère", "Notion A", "Notion B"],
+              "columns": [
+                "Critère",
+                "[EXEMPLE] A",
+                "[EXEMPLE] B"
+              ],
               "rows": [
-                ["[EXEMPLE] Mécanisme", "[EXEMPLE] …", "[EXEMPLE] …"],
-                ["[EXEMPLE] Auteur de référence", "[EXEMPLE] …", "[EXEMPLE] …"]
-              ]
+                [
+                  "[EXEMPLE] Rôle",
+                  "[EXEMPLE] …",
+                  "[EXEMPLE] …"
+                ],
+                [
+                  "[EXEMPLE] Qui en fait partie / qui l'exerce",
+                  "[EXEMPLE] …",
+                  "[EXEMPLE] …"
+                ],
+                [
+                  "[EXEMPLE] Date ou période",
+                  "[EXEMPLE] …",
+                  "[EXEMPLE] …"
+                ]
+              ],
+              "caption": "[EXEMPLE] Tableau comparatif construit uniquement à partir du cours."
             },
             {
               "type": "pitfall",
-              "text": "[EXEMPLE] Piège fréquent : ne pas confondre A et B parce que…",
-              "concept_ids": ["P1-M07-C001", "P1-M07-C002"]
+              "text": "[EXEMPLE] Piège fréquent : ne pas confondre A et B, parce que…",
+              "concept_ids": [
+                "P2-M03-C001",
+                "P2-M03-C002"
+              ]
             }
           ]
         },
         {
-          "id": "P1-M07-S02",
-          "title": "[EXEMPLE] Sous-partie 2 — Schéma, auteur et cas",
-          "concept_ids": ["P1-M07-C003"],
+          "id": "P2-M03-S02",
+          "title": "[EXEMPLE] Sous-partie 2 — Étapes, classification, personnage et document",
+          "concept_ids": [
+            "P2-M03-C003",
+            "P2-M03-C004"
+          ],
           "blocks": [
             {
               "type": "diagram",
               "kind": "flow",
-              "title": "[EXEMPLE] Enchaînement en étapes",
+              "title": "[EXEMPLE] Succession d'étapes (procédure, ordre, chronologie)",
               "steps": [
-                { "label": "[EXEMPLE] Étape 1", "detail": "[EXEMPLE] précision" },
-                { "label": "[EXEMPLE] Étape 2" },
-                { "label": "[EXEMPLE] Étape 3" }
+                {
+                  "label": "[EXEMPLE] Étape 1",
+                  "detail": "[EXEMPLE] précision, date"
+                },
+                {
+                  "label": "[EXEMPLE] Étape 2"
+                },
+                {
+                  "label": "[EXEMPLE] Étape 3"
+                }
               ]
             },
             {
@@ -181,23 +311,38 @@
               "root": {
                 "label": "[EXEMPLE] Catégorie générale",
                 "children": [
-                  { "label": "[EXEMPLE] Sous-catégorie 1", "children": [{ "label": "[EXEMPLE] Forme 1a" }] },
-                  { "label": "[EXEMPLE] Sous-catégorie 2" }
+                  {
+                    "label": "[EXEMPLE] Sous-catégorie 1",
+                    "children": [
+                      {
+                        "label": "[EXEMPLE] Élément 1a"
+                      }
+                    ]
+                  },
+                  {
+                    "label": "[EXEMPLE] Sous-catégorie 2"
+                  }
                 ]
               }
             },
             {
               "type": "author",
-              "name": "[EXEMPLE] Nom de l'auteur",
-              "dates": "[EXEMPLE] 1856-1939",
-              "contribution": "[EXEMPLE] Apport principal de l'auteur pour ce module.",
-              "key_works": [{ "title": "[EXEMPLE] Titre de l'œuvre", "year": 1915 }],
-              "concept_ids": ["P1-M07-C001"]
+              "name": "[EXEMPLE] Personnage D ou auteur antique",
+              "dates": "[EXEMPLE] années de vie ou d'activité (av. J.-C.)",
+              "contribution": "[EXEMPLE] Rôle ou apport, tel que présenté dans le cours.",
+              "key_works": [
+                {
+                  "title": "[EXEMPLE] Œuvre ou loi associée"
+                }
+              ],
+              "concept_ids": [
+                "P2-M03-C004"
+              ]
             },
             {
               "type": "example",
-              "title": "[EXEMPLE] Illustration clinique",
-              "text": "[EXEMPLE] Courte situation illustrant la notion."
+              "title": "[EXEMPLE] Document",
+              "text": "[EXEMPLE] Court extrait de texte ancien ou description d'un document cité par le cours, avec sa référence (auteur, œuvre, livre, paragraphe)."
             }
           ]
         }
@@ -206,78 +351,146 @@
   ],
   "questions": [
     {
-      "id": "P1-M07-Q001",
-      "module_id": "P1-M07",
-      "concept_ids": ["P1-M07-C001"],
+      "id": "P2-M03-Q001",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C001"
+      ],
       "type": "single_choice",
       "category": "definition",
       "difficulty": "basic",
-      "question": "[EXEMPLE] Quelle proposition définit correctement la notion A ?",
+      "question": "[EXEMPLE] Que désigne le terme latin *terminus* ?",
       "options": [
-        { "id": "a", "text": "[EXEMPLE] Définition correcte de A" },
-        { "id": "b", "text": "[EXEMPLE] Définition de B (distracteur)", "confusion_concept_id": "P1-M07-C002" },
-        { "id": "c", "text": "[EXEMPLE] Définition approximative" },
-        { "id": "d", "text": "[EXEMPLE] Définition sans rapport" }
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Définition correcte de A"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Définition de B (distracteur)",
+          "confusion_concept_id": "P2-M03-C002"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Définition approximative"
+        },
+        {
+          "id": "d",
+          "text": "[EXEMPLE] Définition sans rapport"
+        }
       ],
-      "correct_option_ids": ["a"],
+      "correct_option_ids": [
+        "a"
+      ],
       "explanation": "[EXEMPLE] Correction détaillée : pourquoi a est juste, avec rappel du cours.",
       "option_explanations": {
         "a": "[EXEMPLE] Juste : …",
-        "b": "[EXEMPLE] Faux : c'est la définition de la notion B.",
+        "b": "[EXEMPLE] Faux : c'est la définition de B.",
         "c": "[EXEMPLE] Faux : il manque l'élément essentiel …",
         "d": "[EXEMPLE] Faux : …"
       },
-      "sources": [{ "source_id": "P1-CM5", "location": "Diapositive 12" }],
-      "course_section_ids": ["P1-M07-S01"],
-      "variant_group": "P1-M07-V001",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 12"
+        }
+      ],
+      "course_section_ids": [
+        "P2-M03-S01"
+      ],
+      "variant_group": "P2-M03-V001",
       "review_status": "validated",
       "version": 1
     },
     {
-      "id": "P1-M07-Q002",
-      "module_id": "P1-M07",
-      "concept_ids": ["P1-M07-C001"],
+      "id": "P2-M03-Q002",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C001"
+      ],
       "type": "single_choice",
       "category": "definition",
       "difficulty": "intermediate",
-      "question": "[EXEMPLE] Reformulation de Q001 : à quelle notion correspond la description suivante : « … » ?",
+      "question": "[EXEMPLE] Reformulation de Q001 : quel terme latin correspond à la description suivante : « … » ?",
       "options": [
-        { "id": "a", "text": "[EXEMPLE] Notion B", "confusion_concept_id": "P1-M07-C002" },
-        { "id": "b", "text": "[EXEMPLE] Notion A" },
-        { "id": "c", "text": "[EXEMPLE] Notion D" },
-        { "id": "d", "text": "Aucune des propositions ci-dessus" }
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Terme de B",
+          "confusion_concept_id": "P2-M03-C002"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] *terminus*"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Autre terme latin du cours"
+        },
+        {
+          "id": "d",
+          "text": "[EXEMPLE] Aucune des propositions ci-dessus"
+        }
       ],
-      "correct_option_ids": ["b"],
+      "correct_option_ids": [
+        "b"
+      ],
       "shuffle_options": false,
       "explanation": "[EXEMPLE] Correction détaillée.",
       "option_explanations": {
         "a": "[EXEMPLE] Faux : …",
         "b": "[EXEMPLE] Juste : …",
         "c": "[EXEMPLE] Faux : …",
-        "d": "[EXEMPLE] Faux : la notion A correspond."
+        "d": "[EXEMPLE] Faux : la bonne réponse figure parmi les propositions."
       },
-      "sources": [{ "source_id": "P1-CM5", "location": "Diapositive 12" }],
-      "variant_group": "P1-M07-V001",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 12"
+        }
+      ],
+      "variant_group": "P2-M03-V001",
       "review_status": "validated",
       "version": 2,
       "revision_note": "[EXEMPLE] Correction de la justification de la proposition c."
     },
     {
-      "id": "P1-M07-Q003",
-      "module_id": "P1-M07",
-      "concept_ids": ["P1-M07-C001", "P1-M07-C002"],
+      "id": "P2-M03-Q003",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C001",
+        "P2-M03-C002"
+      ],
       "type": "multiple_choice",
       "category": "distinction",
       "difficulty": "advanced",
-      "question": "[EXEMPLE] Parmi les propositions suivantes, lesquelles caractérisent la notion A et non la notion B ?",
+      "question": "[EXEMPLE] Parmi les propositions suivantes, lesquelles caractérisent A et non B ?",
       "options": [
-        { "id": "a", "text": "[EXEMPLE] Caractéristique propre à A" },
-        { "id": "b", "text": "[EXEMPLE] Autre caractéristique propre à A" },
-        { "id": "c", "text": "[EXEMPLE] Caractéristique propre à B", "confusion_concept_id": "P1-M07-C002" },
-        { "id": "d", "text": "[EXEMPLE] Caractéristique commune à A et B" },
-        { "id": "e", "text": "[EXEMPLE] Caractéristique d'aucune des deux" }
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Caractéristique propre à A"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Autre caractéristique propre à A"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Caractéristique propre à B",
+          "confusion_concept_id": "P2-M03-C002"
+        },
+        {
+          "id": "d",
+          "text": "[EXEMPLE] Caractéristique commune à A et B"
+        },
+        {
+          "id": "e",
+          "text": "[EXEMPLE] Caractéristique d'aucune des deux"
+        }
       ],
-      "correct_option_ids": ["a", "b"],
+      "correct_option_ids": [
+        "a",
+        "b"
+      ],
       "explanation": "[EXEMPLE] Correction détaillée.",
       "option_explanations": {
         "a": "[EXEMPLE] Juste : …",
@@ -287,58 +500,240 @@
         "e": "[EXEMPLE] Faux : …"
       },
       "sources": [
-        { "source_id": "P1-CM5", "location": "Diapositives 12-14" },
-        { "source_id": "P1-TD2", "location": "p. 3" }
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 12-13"
+        }
       ],
       "review_status": "validated",
       "version": 1
     },
     {
-      "id": "P1-M07-Q004",
-      "module_id": "P1-M07",
-      "concept_ids": ["P1-M07-C002"],
+      "id": "P2-M03-Q004",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C003"
+      ],
       "type": "true_false",
       "category": "author_date",
       "difficulty": "basic",
-      "question": "[EXEMPLE] Vrai ou faux : la notion B a été introduite par [Auteur] en [année].",
+      "question": "[EXEMPLE] Vrai ou faux : la loi C (*lex …*) date de [année] av. J.-C.",
       "options": [
-        { "id": "vrai", "text": "Vrai" },
-        { "id": "faux", "text": "Faux" }
+        {
+          "id": "vrai",
+          "text": "Vrai"
+        },
+        {
+          "id": "faux",
+          "text": "Faux"
+        }
       ],
-      "correct_option_ids": ["faux"],
+      "correct_option_ids": [
+        "faux"
+      ],
       "shuffle_options": false,
-      "explanation": "[EXEMPLE] Faux : elle a été introduite par … en …",
+      "explanation": "[EXEMPLE] Faux : elle date de … (le cours précise …).",
       "option_explanations": {
-        "vrai": "[EXEMPLE] Ce n'est pas le bon auteur / la bonne date.",
+        "vrai": "[EXEMPLE] Ce n'est pas la bonne année.",
         "faux": "[EXEMPLE] Juste : …"
       },
-      "sources": [{ "source_id": "ART-AUTEUR-1915", "location": "p. 2" }],
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "non localisé"
+        }
+      ],
+      "review_status": "to_review",
+      "version": 1
+    },
+    {
+      "id": "P2-M03-Q005",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C004"
+      ],
+      "type": "single_choice",
+      "category": "clinical_vignette",
+      "difficulty": "advanced",
+      "vignette": "[EXEMPLE] Extrait de texte ancien cité par le cours (traduction française), suivi de sa référence : auteur, œuvre, livre, paragraphe.",
+      "question": "[EXEMPLE] D'après ce document, quelle institution ou quel personnage est en jeu ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Élément 1"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Élément 2"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Élément 3",
+          "confusion_concept_id": "P2-M03-C002"
+        }
+      ],
+      "correct_option_ids": [
+        "b"
+      ],
+      "explanation": "[EXEMPLE] Correction détaillée reliant le document au cours.",
+      "option_explanations": {
+        "a": "[EXEMPLE] Faux : …",
+        "b": "[EXEMPLE] Juste : …",
+        "c": "[EXEMPLE] Faux : relève plutôt de B."
+      },
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 14"
+        }
+      ],
       "review_status": "validated",
       "version": 1
     },
     {
-      "id": "P1-M07-Q005",
-      "module_id": "P1-M07",
-      "concept_ids": ["P1-M07-C001"],
-      "type": "single_choice",
-      "category": "clinical_vignette",
-      "difficulty": "advanced",
-      "vignette": "[EXEMPLE] M. X, 34 ans, consulte pour … (situation clinique fictive de quelques lignes).",
-      "question": "[EXEMPLE] Quel élément de la vignette évoque le plus directement la notion A ?",
-      "options": [
-        { "id": "a", "text": "[EXEMPLE] Élément 1" },
-        { "id": "b", "text": "[EXEMPLE] Élément 2" },
-        { "id": "c", "text": "[EXEMPLE] Élément 3", "confusion_concept_id": "P1-M07-C002" }
+      "id": "P2-M03-Q006",
+      "module_id": "P2-M03",
+      "concept_ids": [
+        "P2-M03-C002"
       ],
-      "correct_option_ids": ["b"],
-      "explanation": "[EXEMPLE] Correction détaillée reliant la vignette au cours.",
+      "type": "single_choice",
+      "category": "application",
+      "difficulty": "intermediate",
+      "question": "[EXEMPLE] Situation : un citoyen romain se trouve dans le cas suivant : « … ». Quelle règle s'applique ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Règle correcte"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Règle propre à A",
+          "confusion_concept_id": "P2-M03-C001"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Règle d'une autre époque"
+        },
+        {
+          "id": "d",
+          "text": "[EXEMPLE] Règle inventée mais plausible"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "[EXEMPLE] Correction détaillée.",
       "option_explanations": {
-        "a": "[EXEMPLE] Faux : …",
-        "b": "[EXEMPLE] Juste : …",
-        "c": "[EXEMPLE] Faux : relève plutôt de la notion B."
+        "a": "[EXEMPLE] Juste : …",
+        "b": "[EXEMPLE] Faux : …",
+        "c": "[EXEMPLE] Faux : …",
+        "d": "[EXEMPLE] Faux : …"
       },
-      "sources": [{ "source_id": "P1-TD2", "location": "p. 5" }],
-      "review_status": "to_review",
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 13"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    },
+    {
+      "id": "P1-M02-Q001",
+      "module_id": "P1-M02",
+      "concept_ids": [
+        "P1-M02-C001",
+        "P1-M02-C002"
+      ],
+      "type": "single_choice",
+      "category": "author_date",
+      "difficulty": "intermediate",
+      "question": "[EXEMPLE] Quel ordre chronologique est correct ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Événement 1 → Événement 2 → Événement 3"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Événement 2 → Événement 1 → Événement 3",
+          "confusion_concept_id": "P1-M02-C002"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Événement 1 → Événement 3 → Événement 2"
+        },
+        {
+          "id": "d",
+          "text": "[EXEMPLE] Événement 3 → Événement 1 → Événement 2"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "[EXEMPLE] Correction : rappel des dates de chaque événement.",
+      "option_explanations": {
+        "a": "[EXEMPLE] Juste : dates …",
+        "b": "[EXEMPLE] Faux : …",
+        "c": "[EXEMPLE] Faux : …",
+        "d": "[EXEMPLE] Faux : …"
+      },
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 5-6"
+        }
+      ],
+      "review_status": "validated",
+      "version": 1
+    },
+    {
+      "id": "P1-M02-Q002",
+      "module_id": "P1-M02",
+      "concept_ids": [
+        "P1-M02-C001"
+      ],
+      "type": "single_choice",
+      "category": "knowledge",
+      "difficulty": "basic",
+      "question": "[EXEMPLE] En quelle année a eu lieu l'événement daté du cours ?",
+      "options": [
+        {
+          "id": "a",
+          "text": "[EXEMPLE] Année exacte (av. J.-C.)"
+        },
+        {
+          "id": "b",
+          "text": "[EXEMPLE] Année de l'événement voisin",
+          "confusion_concept_id": "P1-M02-C002"
+        },
+        {
+          "id": "c",
+          "text": "[EXEMPLE] Année plausible 1"
+        },
+        {
+          "id": "d",
+          "text": "[EXEMPLE] Année plausible 2"
+        }
+      ],
+      "correct_option_ids": [
+        "a"
+      ],
+      "explanation": "[EXEMPLE] Correction détaillée.",
+      "option_explanations": {
+        "a": "[EXEMPLE] Juste : …",
+        "b": "[EXEMPLE] Faux : c'est la date de l'autre événement.",
+        "c": "[EXEMPLE] Faux : …",
+        "d": "[EXEMPLE] Faux : …"
+      },
+      "sources": [
+        {
+          "source_id": "LC01-COURS",
+          "location": "p. 5"
+        }
+      ],
+      "variant_group": "P1-M02-V001",
+      "review_status": "validated",
       "version": 1
     }
   ]

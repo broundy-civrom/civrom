@@ -36,7 +36,7 @@ Sans Bun, n'importe quel serveur statique fonctionne : `python3 -m http.server 5
 bun run build          # construit dist/
 bun run dev            # reconstruit à chaque modification
 bun install --frozen-lockfile   # versions exactes de bun.lock (Bun 1.4.4)
-bun run test           # tests du noyau, des synchronisations et de la séparation (60 tests)
+bun run test           # tests du noyau, des synchronisations et de la séparation (66 tests)
 bun run typecheck      # vérification TypeScript du noyau
 bun run serve &
 node tests/ui/ui-check.mjs                  # parcours complet (17 vérifications)

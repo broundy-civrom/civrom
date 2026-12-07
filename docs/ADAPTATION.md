@@ -74,7 +74,7 @@ Le champ `vignette` sert au texte du document à étudier.
 
 1. Installation stricte depuis `bun.lock`.
 2. Vérification TypeScript.
-3. 60 tests automatiques : les 51 de Psycho 304 + 9 tests de séparation et de configuration (`tests/isolation.test.ts`).
+3. 66 tests automatiques : les 51 de Psycho 304 + 9 tests de séparation et de configuration + 6 tests du format des contenus (`tests/isolation.test.ts`).
 4. Compilation, puis vérification qu'aucun nom `psycho304` ne figure dans le site compilé.
 5. Recompilation de Psycho 304 depuis son code source avec les mêmes versions : doit être identique octet par octet au site publié de Psycho 304.
 6. Fidélité (`tests/fidelite/comparer-bundles.mjs`) : même programme que Psycho 304 ; les seules différences autorisées sont les 28 textes et noms listés dans `tests/fidelite/differences-attendues.json`.
@@ -121,7 +121,8 @@ Séparation avec le projet Supabase de Psycho 304 :
 
 Contrôle complémentaire possible, après coup : dans le projet de Psycho 304, *Authentication → Users* ne doit pas contenir `test@civrom.invalid`, et `attempts`, triée par `created_at`, ne doit contenir aucune ligne créée le 7 décembre 2026 entre 15 h 05 et 15 h 15 (hors révisions de Psycho 304 faites à ce moment-là).
 
-## Reste à adapter (lot « format des contenus »)
+## Format des contenus (lot 3)
 
-- `contenu-format/FORMAT_CONTENUS.md` et `exemple-paquet.json` : les noms de format sont adaptés, mais le tableau d'architecture et les exemples citent encore les parties et modules de Psycho 304.
-- Consigne pour ChatGPT adaptée au cours LC01OP3T.
+- `contenu-format/FORMAT_CONTENUS.md` réécrit pour le cours LC01OP3T : parties du cours, règles de découpage en modules (dont un module de repères chronologiques), source `LC01-COURS`, usage des catégories (dont « Étude de document »), conventions (latin, dates, lois, personnages), méthode de travail et consignes types pour ChatGPT. Le format lui-même (champs, règles, identifiants) est inchangé.
+- `contenu-format/exemple-paquet.json` : exemple fictif (`[EXEMPLE]`) sur le thème du cours, couvrant tous les types de questions, toutes les catégories et tous les blocs de cours.
+- Contrôles ajoutés : `tests/format.test.ts` (6 tests) et validation Python avec le schéma de l'exemple, de la structure, de la démonstration et des données de test, dans le workflow.

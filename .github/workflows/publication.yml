@@ -53,6 +53,18 @@ jobs:
       - name: Tests automatiques (noyau, synchronisations, séparation)
         run: bun test tests/
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validateur Python des paquets (avec le schéma JSON)
+        run: |
+          python -m pip install --quiet jsonschema==4.26.0
+          python contenu-format/valider_paquet.py contenu-format/exemple-paquet.json
+          python contenu-format/valider_paquet.py public/content/00-structure.json
+          python contenu-format/valider_paquet.py public/demo/paquet-demo.json
+          python contenu-format/valider_paquet.py tests/fixtures/test-p2-m08.json
+
       - name: Compilation
         run: bun run build
 
