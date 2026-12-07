@@ -1,0 +1,86 @@
+# Civilisation romaine — copie indépendante de Psycho 304
+
+## Origine
+
+Code source copié depuis `broundy-sources/psycho304`, branche `main`, commit `ca9a995` (« Lot 1 bis : authentification et synchronisation Supabase »), dont la compilation est identique, octet par octet, au site publié de Psycho 304 (branche `gh-pages`, commit `c5a71a5`).
+
+Le projet Psycho 304 n'a pas été modifié. Il n'est que **lu**, à ces deux versions figées, par les tests de fidélité et de séparation.
+
+## Ce qui est identique
+
+Tout le programme : interface, couleurs, disposition, menus, navigation, QCM (choix unique, multiple, vrai/faux), modes d'entraînement, corrections et explications, carnet d'erreurs, statistiques, historique, sauvegarde, import, barèmes, degré de certitude, synchronisation Supabase et GitHub, fonctionnement hors ligne, format des contenus (mêmes champs, mêmes règles, mêmes identifiants `P<n>-M<nn>-…`).
+
+C'est vérifié à chaque publication : une fois tous les textes masqués, le code compilé de Civilisation romaine est identique octet par octet à celui de Psycho 304, à un renommage cohérent près des variables raccourcies par la compression (voir « Tests »).
+
+## Ce qui a été adapté
+
+### Noms internes (séparation des données)
+
+| Élément | Psycho 304 | Civilisation romaine |
+|---|---|---|
+| Base locale (IndexedDB) | `psycho304` | `civrom` |
+| Préférence de thème (localStorage) | `psycho304-theme` | `civrom-theme` |
+| Caches du service worker | `psycho304-<build>` | `civrom-<build>` |
+| Format des paquets de contenus | `psycho304-content` | `civrom-content` |
+| Schéma du format | `psycho304-content.schema.json` | `civrom-content.schema.json` |
+| Sauvegarde | `psycho304-backup` | `civrom-backup` |
+| Fichier de progression (synchro GitHub) | `psycho304-progress` | `civrom-progress` |
+| Paquet synchronisé (synchro GitHub) | `psycho304-synced-pack` | `civrom-synced-pack` |
+| Fichier de sauvegarde exporté | `psycho304-sauvegarde-AAAA-MM-JJ.json` | `civrom-sauvegarde-AAAA-MM-JJ.json` |
+| Dépôt privé suggéré (synchro GitHub) | `…/psycho304-donnees` | `…/civrom-donnees` |
+| Fonctions SQL Supabase | `psycho304_…` | `civrom_…` |
+| Variable de diagnostic | `window.__psycho304Seed` | `window.__civromSeed` |
+
+Conséquence : Psycho 304 refuse tout paquet, sauvegarde ou fichier de progression de Civilisation romaine, et inversement (contrôle déjà présent dans le code d'origine, sur le champ `format`).
+
+### Identité de l'application
+
+- Titre : « Civilisation romaine » ; menu : logo « LC01 » et « Civ. romaine » (même longueur que « Psycho 304 », pour garder exactement la même disposition).
+- Manifeste PWA : nom « Civilisation romaine — LC01OP3T », nom court « Civ. romaine », identifiant explicite `/civrom/`.
+- Icônes : même dessin et mêmes couleurs, texte « LC01 ».
+- Tableau de bord : « LC01OP3T · Civilisation romaine 1 ».
+
+### Catégories de questions
+
+Les catégories internes (`category` dans les paquets) sont inchangées. Seuls deux intitulés affichés changent :
+
+| Catégorie | Psycho 304 | Civilisation romaine |
+|---|---|---|
+| `author_date` | Auteurs et dates | Personnages et dates |
+| `clinical_vignette` | Vignette clinique | Étude de document |
+
+Le champ `vignette` sert au texte du document à étudier.
+
+### Contenus intégrés
+
+- `public/content/00-structure.json` : les cinq parties du cours (P1 Introduction et repères chronologiques, P2 Les institutions romaines sous la République, P3 La vie économique et les esclaves, P4 La divination, P5 Les spectacles). Les modules seront définis avec les contenus pédagogiques.
+- Données de démonstration : inchangées (culture générale fictive, partie P0).
+
+### Tests
+
+- Le test de synchronisation utilisait le vrai module P1-M01 de Psycho 304, lu dans un dossier extérieur au projet. Il utilise désormais un module **fictif** (`tests/fixtures/depot-p1-m01_1.json`) : aucun contenu de cours dans ce dépôt public.
+- Les tests qui cherchaient « Métapsychologie freudienne » cherchent « La divination ».
+
+### Construction et publication
+
+- Versions exactes : React et React DOM 19.2.8, scheduler 0.27.0 (dépendance de React DOM), TypeScript 6.0.3, Playwright 1.63.0, Bun 1.4.4. Ce sont celles qui recompilent Psycho 304 à l'identique. Toutes les dépendances sont verrouillées par `bun.lock`.
+- TypeScript et Playwright sont déclarés dans `package.json` (outils de développement). Dans Psycho 304, ils étaient installés sur la machine de compilation. Ils n'entrent pas dans l'application.
+- `dist/` n'est plus versionné : GitHub Actions compile et publie.
+- `scripts/deploy-github.sh` est retiré : il publiait sur une branche `gh-pages` et aurait désactivé la publication par GitHub Actions.
+
+## Tests exécutés avant chaque publication
+
+`.github/workflows/publication.yml`, dans l'ordre ; rien n'est publié si une étape échoue :
+
+1. Installation stricte depuis `bun.lock`.
+2. Vérification TypeScript.
+3. 59 tests automatiques : les 51 de Psycho 304 + 8 tests de séparation (`tests/isolation.test.ts`).
+4. Compilation, puis vérification qu'aucun nom `psycho304` ne figure dans le site compilé.
+5. Recompilation de Psycho 304 depuis son code source avec les mêmes versions : doit être identique octet par octet au site publié de Psycho 304.
+6. Fidélité (`tests/fidelite/comparer-bundles.mjs`) : même programme que Psycho 304 ; les seules différences autorisées sont les 28 textes et noms listés dans `tests/fidelite/differences-attendues.json`.
+7. Tests d'interface dans Chromium : parcours complet (17), Supabase (24), synchronisation GitHub (18), hors ligne et mise à jour (15), et séparation sur un même site avec Psycho 304 (15) : données, caches, thème et fonctionnement hors ligne de Psycho 304 inchangés après installation, import, refus de fichiers et effacement complet de Civilisation romaine.
+
+## Reste à adapter (lot « format des contenus »)
+
+- `contenu-format/FORMAT_CONTENUS.md` et `exemple-paquet.json` : les noms de format sont adaptés, mais le tableau d'architecture et les exemples citent encore les parties et modules de Psycho 304.
+- Consigne pour ChatGPT adaptée au cours LC01OP3T.

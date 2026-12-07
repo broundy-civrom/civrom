@@ -1,0 +1,342 @@
+{
+  "format": "civrom-synced-pack",
+  "key": "p1-m01@1",
+  "imported_at": "2026-12-07T10:00:00.000Z",
+  "raw": {
+    "format": "civrom-content",
+    "format_version": "1.0.0",
+    "pack": {
+      "id": "p1-m01",
+      "title": "[TEST] Module privé fictif (tests de synchronisation)",
+      "version": 1,
+      "kind": "content",
+      "generated_at": "2026-12-07",
+      "generator": "tests"
+    },
+    "sources": [
+      {
+        "id": "P1-TESTDOC",
+        "kind": "other",
+        "part_id": "P1",
+        "title": "[TEST] Document fictif",
+        "integration_status": "integrated"
+      }
+    ],
+    "modules": [
+      {
+        "id": "P1-M01",
+        "part_id": "P1",
+        "number": 1,
+        "title": "[TEST] Module privé fictif",
+        "status": "active",
+        "source_ids": [
+          "P1-TESTDOC"
+        ]
+      }
+    ],
+    "concepts": [
+      {
+        "id": "P1-M01-C001",
+        "module_id": "P1-M01",
+        "title": "[TEST] Notion fictive",
+        "summary": "Notion fictive servant uniquement aux tests.",
+        "sources": [
+          {
+            "source_id": "P1-TESTDOC",
+            "location": "p. 1"
+          }
+        ],
+        "assessment": "evaluated",
+        "verification_status": "verified"
+      }
+    ],
+    "courses": [
+      {
+        "id": "P1-M01-COURS",
+        "module_id": "P1-M01",
+        "title": "[TEST] Cours fictif",
+        "review_status": "validated",
+        "version": 1,
+        "sections": [
+          {
+            "id": "P1-M01-S01",
+            "title": "[TEST] Sous-partie 1",
+            "concept_ids": [
+              "P1-M01-C001"
+            ],
+            "blocks": [
+              {
+                "type": "text",
+                "text": "Texte fictif de la sous-partie 1."
+              }
+            ]
+          },
+          {
+            "id": "P1-M01-S02",
+            "title": "[TEST] Sous-partie 2",
+            "concept_ids": [
+              "P1-M01-C001"
+            ],
+            "blocks": [
+              {
+                "type": "text",
+                "text": "Texte fictif de la sous-partie 2."
+              }
+            ]
+          },
+          {
+            "id": "P1-M01-S03",
+            "title": "[TEST] Sous-partie 3",
+            "concept_ids": [
+              "P1-M01-C001"
+            ],
+            "blocks": [
+              {
+                "type": "text",
+                "text": "Texte fictif de la sous-partie 3."
+              }
+            ]
+          },
+          {
+            "id": "P1-M01-S04",
+            "title": "[TEST] Sous-partie 4",
+            "concept_ids": [
+              "P1-M01-C001"
+            ],
+            "blocks": [
+              {
+                "type": "text",
+                "text": "Texte fictif de la sous-partie 4."
+              }
+            ]
+          },
+          {
+            "id": "P1-M01-S05",
+            "title": "[TEST] Sous-partie 5",
+            "concept_ids": [
+              "P1-M01-C001"
+            ],
+            "blocks": [
+              {
+                "type": "text",
+                "text": "Texte fictif de la sous-partie 5."
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "questions": [
+      {
+        "id": "P1-M01-Q001",
+        "module_id": "P1-M01",
+        "concept_ids": [
+          "P1-M01-C001"
+        ],
+        "type": "single_choice",
+        "category": "knowledge",
+        "difficulty": "basic",
+        "question": "[TEST] Question fictive 1 du module privé",
+        "options": [
+          {
+            "id": "a",
+            "text": "Réponse A"
+          },
+          {
+            "id": "b",
+            "text": "Réponse B"
+          },
+          {
+            "id": "c",
+            "text": "Réponse C"
+          }
+        ],
+        "correct_option_ids": [
+          "a"
+        ],
+        "explanation": "Test.",
+        "option_explanations": {
+          "a": "Juste.",
+          "b": "Faux.",
+          "c": "Faux."
+        },
+        "sources": [
+          {
+            "source_id": "P1-TESTDOC",
+            "location": "p. 1"
+          }
+        ],
+        "review_status": "validated",
+        "version": 1
+      },
+      {
+        "id": "P1-M01-Q002",
+        "module_id": "P1-M01",
+        "concept_ids": [
+          "P1-M01-C001"
+        ],
+        "type": "single_choice",
+        "category": "knowledge",
+        "difficulty": "basic",
+        "question": "[TEST] Question fictive 2 du module privé",
+        "options": [
+          {
+            "id": "a",
+            "text": "Réponse A"
+          },
+          {
+            "id": "b",
+            "text": "Réponse B"
+          },
+          {
+            "id": "c",
+            "text": "Réponse C"
+          }
+        ],
+        "correct_option_ids": [
+          "a"
+        ],
+        "explanation": "Test.",
+        "option_explanations": {
+          "a": "Juste.",
+          "b": "Faux.",
+          "c": "Faux."
+        },
+        "sources": [
+          {
+            "source_id": "P1-TESTDOC",
+            "location": "p. 1"
+          }
+        ],
+        "review_status": "validated",
+        "version": 1
+      },
+      {
+        "id": "P1-M01-Q003",
+        "module_id": "P1-M01",
+        "concept_ids": [
+          "P1-M01-C001"
+        ],
+        "type": "single_choice",
+        "category": "knowledge",
+        "difficulty": "basic",
+        "question": "[TEST] Question fictive 3 du module privé",
+        "options": [
+          {
+            "id": "a",
+            "text": "Réponse A"
+          },
+          {
+            "id": "b",
+            "text": "Réponse B"
+          },
+          {
+            "id": "c",
+            "text": "Réponse C"
+          }
+        ],
+        "correct_option_ids": [
+          "a"
+        ],
+        "explanation": "Test.",
+        "option_explanations": {
+          "a": "Juste.",
+          "b": "Faux.",
+          "c": "Faux."
+        },
+        "sources": [
+          {
+            "source_id": "P1-TESTDOC",
+            "location": "p. 1"
+          }
+        ],
+        "review_status": "validated",
+        "version": 1
+      },
+      {
+        "id": "P1-M01-Q004",
+        "module_id": "P1-M01",
+        "concept_ids": [
+          "P1-M01-C001"
+        ],
+        "type": "single_choice",
+        "category": "knowledge",
+        "difficulty": "basic",
+        "question": "[TEST] Question fictive 4 du module privé",
+        "options": [
+          {
+            "id": "a",
+            "text": "Réponse A"
+          },
+          {
+            "id": "b",
+            "text": "Réponse B"
+          },
+          {
+            "id": "c",
+            "text": "Réponse C"
+          }
+        ],
+        "correct_option_ids": [
+          "a"
+        ],
+        "explanation": "Test.",
+        "option_explanations": {
+          "a": "Juste.",
+          "b": "Faux.",
+          "c": "Faux."
+        },
+        "sources": [
+          {
+            "source_id": "P1-TESTDOC",
+            "location": "p. 1"
+          }
+        ],
+        "review_status": "validated",
+        "version": 1
+      },
+      {
+        "id": "P1-M01-Q005",
+        "module_id": "P1-M01",
+        "concept_ids": [
+          "P1-M01-C001"
+        ],
+        "type": "single_choice",
+        "category": "knowledge",
+        "difficulty": "basic",
+        "question": "[TEST] Question fictive 5 du module privé",
+        "options": [
+          {
+            "id": "a",
+            "text": "Réponse A"
+          },
+          {
+            "id": "b",
+            "text": "Réponse B"
+          },
+          {
+            "id": "c",
+            "text": "Réponse C"
+          }
+        ],
+        "correct_option_ids": [
+          "a"
+        ],
+        "explanation": "Test.",
+        "option_explanations": {
+          "a": "Juste.",
+          "b": "Faux.",
+          "c": "Faux."
+        },
+        "sources": [
+          {
+            "source_id": "P1-TESTDOC",
+            "location": "p. 1"
+          }
+        ],
+        "review_status": "validated",
+        "version": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,50 @@
+# Génère bun.lock (versions exactes de toutes les dépendances, avec leurs empreintes de contrôle)
+# et le dépose sur la branche « verrou-dependances » pour relecture avant intégration dans main.
+# Se lance automatiquement quand package.json change sur main, ou à la main :
+# onglet Actions → « Générer le verrou des dépendances » → Run workflow.
+name: Générer le verrou des dépendances
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [package.json]
+
+permissions:
+  contents: write
+
+jobs:
+  verrou:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.4
+
+      - name: Installer les versions exactes et écrire bun.lock
+        run: |
+          bun --version
+          rm -f bun.lock
+          bun install
+          test -f bun.lock
+
+      - name: Récapitulatif des versions installées
+        run: |
+          {
+            echo "## Dépendances verrouillées"
+            echo
+            echo '```'
+            bun pm ls --all
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Déposer bun.lock sur la branche verrou-dependances
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b verrou-dependances
+          git add bun.lock
+          git commit -m "Verrou des dépendances (bun.lock) généré par GitHub Actions"
+          git push --force origin verrou-dependances

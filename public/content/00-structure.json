@@ -1,0 +1,20 @@
+{
+  "format": "civrom-content",
+  "format_version": "1.0.0",
+  "pack": {
+    "id": "structure",
+    "title": "Structure du programme (parties)",
+    "version": 1,
+    "kind": "content",
+    "generated_at": "2026-12-07",
+    "generator": "Claude, d'après le cahier des charges",
+    "description": "Parties du cours LC01OP3T (Civilisation romaine 1, SED 2026-2027) : introduction et repères chronologiques, puis les quatre chapitres. Les modules seront définis avec les contenus pédagogiques."
+  },
+  "parts": [
+    { "id": "P1", "title": "Introduction et repères chronologiques", "order": 1 },
+    { "id": "P2", "title": "Les institutions romaines sous la République", "order": 2 },
+    { "id": "P3", "title": "La vie économique et les esclaves", "order": 3 },
+    { "id": "P4", "title": "La divination", "order": 4 },
+    { "id": "P5", "title": "Les spectacles", "order": 5 }
+  ]
+}

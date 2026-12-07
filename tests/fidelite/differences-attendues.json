@@ -1,0 +1,115 @@
+[
+  {
+    "psycho304": "\"psycho304\"",
+    "civrom": "\"civrom\""
+  },
+  {
+    "psycho304": "\"psycho304\"",
+    "civrom": "\"civrom\""
+  },
+  {
+    "psycho304": "\"psycho304-backup\"",
+    "civrom": "\"civrom-backup\""
+  },
+  {
+    "psycho304": "\"psycho304-backup\"",
+    "civrom": "\"civrom-backup\""
+  },
+  {
+    "psycho304": "\"https://psycho304.local/schema/psycho304-content-1.0.0.schema.json\"",
+    "civrom": "\"https://civrom.local/schema/civrom-content-1.0.0.schema.json\""
+  },
+  {
+    "psycho304": "\"Psycho 304 — Paquet de contenus pédagogiques\"",
+    "civrom": "\"Civilisation romaine — Paquet de contenus pédagogiques\""
+  },
+  {
+    "psycho304": "\"Format d'import des contenus pédagogiques (sources, parties, modules, notions, cours condensés, questions) de l'application Psycho 304. Version de format 1.0.0. Toutes les sections sont facultatives : un paquet peut ne contenir que des questions d'un module, par exemple. L'import fusionne par identifiant et ne supprime jamais rien.\"",
+    "civrom": "\"Format d'import des contenus pédagogiques (sources, parties, modules, notions, cours condensés, questions) de l'application Civilisation romaine (LC01OP3T). Version de format 1.0.0. Toutes les sections sont facultatives : un paquet peut ne contenir que des questions d'un module, par exemple. L'import fusionne par identifiant et ne supprime jamais rien.\""
+  },
+  {
+    "psycho304": "\"psycho304-content\"",
+    "civrom": "\"civrom-content\""
+  },
+  {
+    "psycho304": "\"Texte de la situation clinique (obligatoire si category = clinical_vignette).\"",
+    "civrom": "\"Texte du document à étudier (obligatoire si category = clinical_vignette, catégorie affichée « Étude de document »).\""
+  },
+  {
+    "psycho304": "\"psycho304-content\"",
+    "civrom": "\"civrom-content\""
+  },
+  {
+    "psycho304": "`ce fichier n'est pas un paquet Psycho 304 (champ \"format\" absent ou incorrect)`",
+    "civrom": "`ce fichier n'est pas un paquet Civilisation romaine (champ \"format\" absent ou incorrect)`"
+  },
+  {
+    "psycho304": "\"psycho304-progress\"",
+    "civrom": "\"civrom-progress\""
+  },
+  {
+    "psycho304": "\"psycho304-progress\"",
+    "civrom": "\"civrom-progress\""
+  },
+  {
+    "psycho304": "\"psycho304-synced-pack\"",
+    "civrom": "\"civrom-synced-pack\""
+  },
+  {
+    "psycho304": "\"psycho304-synced-pack\"",
+    "civrom": "\"civrom-synced-pack\""
+  },
+  {
+    "psycho304": "\"psycho304-theme\"",
+    "civrom": "\"civrom-theme\""
+  },
+  {
+    "psycho304": "\"Auteurs et dates\"",
+    "civrom": "\"Personnages et dates\""
+  },
+  {
+    "psycho304": "\"Vignette clinique\"",
+    "civrom": "\"Étude de document\""
+  },
+  {
+    "psycho304": "\"UE 304 · Psychologie clinique et psychopathologies plurielles\"",
+    "civrom": "\"LC01OP3T · Civilisation romaine 1\""
+  },
+  {
+    "psycho304": "\"./format/psycho304-content.schema.json\"",
+    "civrom": "\"./format/civrom-content.schema.json\""
+  },
+  {
+    "psycho304": "'{ \"format\": \"psycho304-content\", … }'",
+    "civrom": "'{ \"format\": \"civrom-content\", … }'"
+  },
+  {
+    "psycho304": "`psycho304-sauvegarde-${",
+    "civrom": "`civrom-sauvegarde-${"
+  },
+  {
+    "psycho304": "`psycho304-sauvegarde-${",
+    "civrom": "`civrom-sauvegarde-${"
+  },
+  {
+    "psycho304": "\"Indiquez le dépôt sous la forme propriétaire/nom, par exemple dimitri/psycho304-donnees\"",
+    "civrom": "\"Indiquez le dépôt sous la forme propriétaire/nom, par exemple dimitri/civrom-donnees\""
+  },
+  {
+    "psycho304": "\"votre-pseudo/psycho304-donnees\"",
+    "civrom": "\"votre-pseudo/civrom-donnees\""
+  },
+  {
+    "psycho304": "\"304\"",
+    "civrom": "\"LC01\""
+  },
+  {
+    "psycho304": "\"Psycho 304\"",
+    "civrom": "\"Civ. romaine\""
+  },
+  {
+    "psycho304": "__psycho304Seed",
+    "civrom": "__civromSeed",
+    "nature": "propriété"
+  }
+]

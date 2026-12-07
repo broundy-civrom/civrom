@@ -1,0 +1,24 @@
+{
+  "name": "civrom",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Application de révision adaptative — LC01OP3T Civilisation romaine 1",
+  "type": "module",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "dev": "bun scripts/build.ts --watch",
+    "serve": "bun scripts/serve.ts",
+    "test": "bun test tests/",
+    "test:ui": "node tests/ui/ui-check.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.core.json"
+  },
+  "dependencies": {
+    "react": "19.2.8",
+    "react-dom": "19.2.8",
+    "scheduler": "0.27.0"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0",
+    "typescript": "6.0.3"
+  }
+}
